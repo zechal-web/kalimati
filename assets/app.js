@@ -140,6 +140,8 @@ async function initWords(){
   const favs = LS.get('k_favs', []);
   let state = {q:'', topic:params.get('topic') || '', pos:'', fav:params.get('fav')==='1', level:level};
   const countEl = $('#wcount');
+  const ey = $('#weyebrow');
+  if(ey) ey.textContent = 'Level ' + LEVELS[level].label;
   const lvEl = $('#levelchips');
   if(lvEl){
     lvEl.innerHTML = Object.keys(LEVELS).map(k => `<a class="chip ${state.level===k?'on':''}" href="words.html?level=${k}" ${LEVELS[k].live?'':'style="opacity:.45;pointer-events:none"'}>${LEVELS[k].label}${LEVELS[k].live?'':' قريباً'}</a>`).join('');
