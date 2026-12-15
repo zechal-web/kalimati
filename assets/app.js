@@ -42,17 +42,21 @@ function speak(text, opts={}){
 /* plays /audio/<level>/<slug>-<mode>.mp3 if it exists, otherwise speaks */
 function playClip(level, slug, mode, text, btn){
   const url = `audio/${level}/${slug}-${mode}.mp3`;
-  let done = false;
-  const reset = () => { if(btn){ btn.classList.remove('playing'); } };
-  if(btn){ btn.classList.add('playing'); }
+  let fell = false;
+  const reset = () => { if(btn) btn.classList.remove('playing'); };
+  const fallback = () => {
+    if(fell) return;
+    fell = true; reset();
+    speak(text, {rate: mode === 'street' ? 0.82 : 0.95});
+  };
+  if(btn) btn.classList.add('playing');
   try{
     const a = new Audio(url);
-    a.addEventListener('playing', () => { done = true; });
     a.addEventListener('ended', reset);
-    a.addEventListener('error', () => { if(done) return; reset(); speak(text, {rate: mode === 'street' ? 0.82 : 0.95}); });
+    a.addEventListener('error', fallback);
     const p = a.play();
-    if(p && p.catch) p.catch(() => { if(!done){ reset(); speak(text, {rate: mode === 'street' ? 0.82 : 0.95}); } });
-  }catch(e){ reset(); speak(text, {rate: mode === 'street' ? 0.82 : 0.95}); }
+    if(p && p.catch) p.catch(fallback);
+  }catch(e){ fallback(); }
 }
 
 /* ---------- onboarding ---------- */
@@ -99,11 +103,15 @@ function saveQuiz(){
 }
 
 /* ---------- data ---------- */
-let WORDS = null, STREET = null, POD = null;
-async function loadWords(){
-  if(WORDS) return WORDS;
-  if(window.K_DATA && window.K_DATA.a1){ WORDS = window.K_DATA.a1; return WORDS; }
-  const r = await fetch('data/a1.json'); WORDS = await r.json(); return WORDS;
+const LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:false}, b1:{label:'B1', live:false}, b2:{label:'B2', live:false}, c1:{label:'C1', live:false}};
+const WORD_CACHE = {};
+let STREET = null, POD = null;
+function levelOf(x){ return (LEVELS[x] && LEVELS[x].live) ? x : 'a1'; }
+async function loadWords(level){
+  level = levelOf(level);
+  if(WORD_CACHE[level]) return WORD_CACHE[level];
+  if(window.K_DATA && window.K_DATA[level]){ WORD_CACHE[level] = window.K_DATA[level]; return WORD_CACHE[level]; }
+  const r = await fetch('data/'+level+'.json'); WORD_CACHE[level] = await r.json(); return WORD_CACHE[level];
 }
 async function loadStreet(){
   if(window.K_DATA && window.K_DATA.street) return window.K_DATA.street;
@@ -126,11 +134,16 @@ const POS = {noun:'اسم', verb:'فعل', adj:'صفة', adv:'ظرف', prep:'ح�
 /* ---------- words page ---------- */
 async function initWords(){
   const list = $('#wlist'); if(!list) return;
-  const words = await loadWords();
-  const favs = LS.get('k_favs', []);
   const params = new URLSearchParams(location.search);
-  let state = {q:'', topic:params.get('topic') || '', pos:'', fav:params.get('fav')==='1'};
+  const level = levelOf(params.get('level'));
+  const words = await loadWords(level);
+  const favs = LS.get('k_favs', []);
+  let state = {q:'', topic:params.get('topic') || '', pos:'', fav:params.get('fav')==='1', level:level};
   const countEl = $('#wcount');
+  const lvEl = $('#levelchips');
+  if(lvEl){
+    lvEl.innerHTML = Object.keys(LEVELS).map(k => `<a class="chip ${state.level===k?'on':''}" href="words.html?level=${k}" ${LEVELS[k].live?'':'style="opacity:.45;pointer-events:none"'}>${LEVELS[k].label}${LEVELS[k].live?'':' قريباً'}</a>`).join('');
+  }
   const topicChips = $('#topicchips');
   const tally = {};
   words.forEach(w => (w.tags||[]).forEach(t => tally[t] = (tally[t]||0)+1));
@@ -161,7 +174,7 @@ async function initWords(){
       rows = rows.filter(w => w.w.toLowerCase().includes(state.q) || (w.ar||'').includes(state.q) || (latin.length > 0 && w.w.toLowerCase().replace(/[^a-z]/g,'').startsWith(latin)));
     }
     if(countEl) countEl.textContent = rows.length;
-    list.innerHTML = rows.map(w => `<a class="wordcard" href="word.html?w=${w.slug}">
+    list.innerHTML = rows.map(w => `<a class="wordcard" href="word.html?level=${state.level}&w=${w.slug}">
       <div class="w en">${w.w}${favs.includes(w.slug)?' <span style="color:var(--warm)">★</span>':''}</div>
       <div class="ar">${w.ar}</div><div class="ipa">${w.ipa}</div></a>`).join('') || '<p class="muted">مفيش نتايج هنا. جرب كلمة تانية، أو بص في <a href="street.html" style="color:var(--accent);font-weight:700">عبارات الشارع</a>.</p>';
   }
@@ -171,8 +184,10 @@ async function initWords(){
 /* ---------- word page ---------- */
 async function initWord(){
   const host = $('#word'); if(!host) return;
-  const words = await loadWords();
-  const slug = new URLSearchParams(location.search).get('w') || words[0].slug;
+  const qs = new URLSearchParams(location.search);
+  const level = levelOf(qs.get('level'));
+  const words = await loadWords(level);
+  const slug = qs.get('w') || words[0].slug;
   const i = words.findIndex(w => w.slug === slug);
   if(i < 0){ host.innerHTML = '<p class="muted">الكلمة مش موجودة. <a href="words.html">ارجع للكلمات</a></p>'; return; }
   const w = words[i];
@@ -187,8 +202,8 @@ async function initWord(){
         <div class="streetbox"><span class="muted small">نطق الشارع: </span><span class="street-en">${w.street}</span></div>
       </div>
       <div class="pron">
-        <button onclick="playClip('a1','${w.slug}','us','${w.w.replace(/'/g,"\\'")}',this)"><span>🔊</span> نطق عادي <span class="tag">US</span></button>
-        <button onclick="playClip('a1','${w.slug}','street','${w.w.replace(/'/g,"\\'")}',this)"><span>🗣️</span> نطق الشارع <span class="tag">casual</span></button>
+        <button onclick="playClip('${level}','${w.slug}','us','${w.w.replace(/'/g,"\\'")}',this)"><span>🔊</span> نطق عادي <span class="tag">US</span></button>
+        <button onclick="playClip('${level}','${w.slug}','street','${w.w.replace(/'/g,"\\'")}',this)"><span>🗣️</span> نطق الشارع <span class="tag">casual</span></button>
         <button class="fav ${favs.includes(w.slug)?'on':''}" id="favbtn">${favs.includes(w.slug)?'★ محفوظة':'☆ احفظ'}</button>
       </div>
     </div>
@@ -197,10 +212,10 @@ async function initWord(){
   </div>
   <h2 style="font-size:20px;margin:18px 0 0">أمثلة</h2>
   <ul class="exlist">${(w.ex||[]).map((e,k) => `<li><div class="exen en">${e.en}</div><div class="exar">${e.ar}</div>
-    <button class="btn ghost small play" onclick="speak('${e.en.replace(/'/g,"\\'")}',{rate:.92})">🔊 اسمع الجملة</button></li>`).join('')}</ul>
+    <button class="btn ghost small play" onclick="playClip('${level}','${w.slug}','ex${k+1}','${e.en.replace(/'/g,"\\'")}',this)">🔊 اسمع الجملة</button></li>`).join('')}</ul>
   <div class="nav2">
-    ${i>0?`<a href="word.html?w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${words[i-1].w}</div></a>`:'<span></span>'}
-    ${i<words.length-1?`<a href="word.html?w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${words[i+1].w}</div></a>`:'<span></span>'}
+    ${i>0?`<a href="word.html?level=${level}&w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${words[i-1].w}</div></a>`:'<span></span>'}
+    ${i<words.length-1?`<a href="word.html?level=${level}&w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${words[i+1].w}</div></a>`:'<span></span>'}
   </div>`;
   const fb = $('#favbtn');
   if(fb) fb.onclick = () => {
