@@ -191,6 +191,8 @@ footer.site .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:w
 .preview{display:none}
 @media(min-width:900px){
   .hero{display:grid;grid-template-columns:1.1fr .9fr;column-gap:44px;align-items:center}
+  .hero>.badge{justify-self:start}
+  .hero>h1{max-width:100%;font-size:clamp(30px,4.6vw,52px);letter-spacing:-.8px}
   .hero>.badge,.hero>h1,.hero>p.lead,.hero>.cta,.hero>.statrow{grid-column:1}
   .preview{display:block;grid-column:2;grid-row:1/span 5;align-self:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--sh3);transform:rotate(-1.2deg);transition:transform .3s ease}
   .preview:hover{transform:rotate(0deg) translateY(-4px)}
