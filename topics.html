@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المواضيع | كلماتي</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>ك</text></svg>">
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="logo">ك</span> كلماتي</a>
+    <nav class="main">
+      <a href="index.html">الرئيسية</a><a href="words.html">الكلمات</a><a href="topics.html">المواضيع</a>
+      <a href="street.html">الشارع</a><a href="podcast.html">البودكاست</a><a href="about.html">عن الموقع</a>
+    </nav>
+    <button class="iconbtn js-theme" aria-label="الوضع الليلي">☾</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="section">
+    <h2>المواضيع</h2>
+    <p class="sub">كل موضوع فيه كلماته. اضغط على أي موضوع تشوف كلماته لوحدها.</p>
+    <div class="grid g3" id="topicgrid"></div>
+  </section>
+</main>
+<footer class="site"><div class="wrap row"><div>© <span id="year" class="en">2026</span> أحمد عبد الفتاح</div><div class="small">المعاني والجمل من إعدادنا</div></div></footer>
+<script src="data/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+(async function(){
+  const words = (window.K_DATA && window.K_DATA.a1) || await (await fetch('data/a1.json')).json();
+  const tally = {};
+  words.forEach(x => (x.tags||[]).forEach(t => { (tally[t] = tally[t] || []).push(x.w); }));
+  const order = Object.keys(tally).sort((a,b)=>tally[b].length-tally[a].length);
+  document.getElementById('topicgrid').innerHTML = order.map(t => `<a class="card" href="words.html?topic=${t}">
+    <h3>${TOPICS[t]||t}</h3>
+    <div class="stat" style="font-size:24px">${tally[t].length}</div>
+    <p class="muted small en" style="margin:4px 0 0;direction:ltr;text-align:start">${tally[t].slice(0,5).join(' · ')}</p></a>`).join('');
+})();
+</script>
+</body>
+</html>
