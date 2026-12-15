@@ -41,22 +41,28 @@ function speak(text, opts={}){
 }
 /* plays /audio/<level>/<slug>-<mode>.mp3 if it exists, otherwise speaks */
 function playClip(level, slug, mode, text, btn){
-  const url = `audio/${level}/${slug}-${mode}.mp3`;
-  let fell = false;
+  /* street phrases only ship a US clip, so the casual button reuses it */
+  const modes = (level === 'street' && mode === 'street') ? ['street','us'] : [mode];
+  let fell = false, i = 0;
   const reset = () => { if(btn) btn.classList.remove('playing'); };
   const fallback = () => {
     if(fell) return;
     fell = true; reset();
     speak(text, {rate: mode === 'street' ? 0.82 : 0.95});
   };
+  const attempt = () => {
+    if(i >= modes.length){ fallback(); return; }
+    const url = `audio/${level}/${slug}-${modes[i++]}.mp3`;
+    try{
+      const a = new Audio(url);
+      a.addEventListener('ended', reset);
+      a.addEventListener('error', attempt);
+      const p = a.play();
+      if(p && p.catch) p.catch(attempt);
+    }catch(e){ attempt(); }
+  };
   if(btn) btn.classList.add('playing');
-  try{
-    const a = new Audio(url);
-    a.addEventListener('ended', reset);
-    a.addEventListener('error', fallback);
-    const p = a.play();
-    if(p && p.catch) p.catch(fallback);
-  }catch(e){ fallback(); }
+  attempt();
 }
 
 /* ---------- onboarding ---------- */
