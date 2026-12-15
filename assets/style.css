@@ -45,8 +45,8 @@ nav.main a.active{background:var(--ink);color:var(--bg);box-shadow:var(--sh1)}
 .iconbtn:hover{transform:translateY(-1px);box-shadow:var(--sh2)}
 
 /* hero */
-.hero{position:relative;padding:58px 0 26px;isolation:isolate;overflow:clip}
-.hero::before{content:"";position:absolute;inset:-120px -30% auto -30%;height:520px;z-index:-1;
+.hero{position:relative;padding:58px 0 26px;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-120px 0 auto 0;height:520px;z-index:-1;border-radius:60% 60% 40% 40%;
   background:radial-gradient(48% 55% at 72% 28%,rgba(15,122,99,.20),transparent 72%),radial-gradient(42% 48% at 18% 8%,rgba(189,134,40,.20),transparent 70%);
   filter:blur(6px)}
 .badge{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;width:fit-content;background:var(--gold-soft);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:800;margin-bottom:18px}
@@ -179,7 +179,7 @@ footer.site .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:w
   .brand{margin-inline-end:auto}
   nav.main{order:3;width:100%;margin:0;padding-bottom:2px}
   .hero{padding:30px 0 10px}
-  .hero::before{inset:-80px -40% auto -40%;height:380px}
+  .hero::before{inset:-70px -10px auto -10px;height:360px}
   .section{padding:22px 0}
   .statrow{grid-template-columns:1fr 1fr;gap:16px;margin-top:22px;padding-top:18px}
   .wordhead{padding:20px 18px}
