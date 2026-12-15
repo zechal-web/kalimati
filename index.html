@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كلماتي — إنجليزي بجد بالمعنى المصري</title>
+<meta name="description" content="883 كلمة إنجليزي من قائمة أكسفورد A1 بالمعنى المصري، جمل أصلية، ونطقين: نطق عادي ونطق شارع أمريكي. مع عبارات الشارع والبودكاست.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>ك</text></svg>">
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="logo">ك</span> كلماتي</a>
+    <nav class="main">
+      <a href="index.html">الرئيسية</a>
+      <a href="words.html">الكلمات</a>
+      <a href="topics.html">المواضيع</a>
+      <a href="street.html">الشارع</a>
+      <a href="podcast.html">البودكاست</a>
+      <a href="about.html">عن الموقع</a>
+    </nav>
+    <button class="iconbtn js-theme" aria-label="الوضع الليلي">☾</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>إنجليزي <span class="hl">بجد</span>،<br>بالمعنى اللي بتفهمه</h1>
+    <p class="lead">٨٨٣ كلمة من قائمة أكسفورد A1 — كل كلمة بمعناها بالمصري، جمل من عندنا، ونطقين: نطق عادي ونطق شارع أمريكي. وكمان عبارات الشارع اللي بتتقال فعلًا وبودكاست من A1 لـ C1.</p>
+    <div class="cta">
+      <a class="btn primary" href="words.html">ابدأ من A1</a>
+      <button class="btn ghost" onclick="openQuiz()">اعمل خطتي (3 أسئلة)</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="grid g3">
+      <div class="card"><div class="stat en">883</div><h3>كلمة A1</h3><p class="muted small" style="margin:0">من قائمة أكسفورد، بمعنى مصري وجمل أصلية.</p></div>
+      <div class="card"><div class="stat en">49</div><h3>عبارة شارع</h3><p class="muted small" style="margin:0">gonna، wanna، ain't، my bad — زي ما بتتقال.</p></div>
+      <div class="card"><div class="stat en">6</div><h3>حلقة بودكاست</h3><p class="muted small" style="margin:0">حوارات قصيرة A1 بالنص والترجمة والصوت.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>خطتك</h2>
+    <p class="sub">3 أسئلة صغيرة، ونعملك خطة على مقاس وقتك وهدفك.</p>
+    <div class="card" id="planbox"></div>
+  </section>
+
+  <section class="section">
+    <h2>كلمة النهاردة</h2>
+    <p class="sub">كلمة جديدة كل يوم — بنفس المعنى والنطقين.</p>
+    <div id="wotd" class="card"><p class="muted small">جاري التحميل…</p></div>
+  </section>
+
+  <section class="section">
+    <h2>المواضيع</h2>
+    <p class="sub">اختار اللي يهمك: سفر، شغل، أكل، سياسة، مشاعر، ومذاكرة.</p>
+    <div class="chips" id="hometopics"></div>
+  </section>
+
+  <section class="section">
+    <h2>إزاي تستخدم الموقع</h2>
+    <div class="grid g3">
+      <div class="card"><h3>1. اسمع مرتين</h3><p class="muted small" style="margin:0">زرار النطق العادي، وبعده زرار نطق الشارع — تسمع الفرق في نفس الكلمة.</p></div>
+      <div class="card"><h3>2. اقرا الجمل</h3><p class="muted small" style="margin:0">كل كلمة معاها جملتين بالترجمة. متحفظش الكلمة لوحدها، احفظ الجملة.</p></div>
+      <div class="card"><h3>3. ارجع بكرة</h3><p class="muted small" style="margin:0">احفظ الكلمات المهمة بنجمة، وابدأ من قسم الشارع لما تزهق.</p></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="quiz"><div class="box"><h2>خطتك في دقيقة</h2><p class="muted small" style="margin:0">إجاباتك بتتحفظ على جهازك بس. مفيش حساب ولا إيميل.</p><div id="quizbody"></div></div></div>
+
+<footer class="site">
+  <div class="wrap row">
+    <div>© <span id="year" class="en">2026</span> أحمد عبد الفتاح — كل الحقوق محفوظة.</div>
+    <div class="small">مبني على قائمة كلمات أكسفورد (Oxford 3000/5000) كمصدر للكلمات. المعاني والجمل والنطق من إعدادنا.</div>
+  </div>
+</footer>
+<script src="data/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+(async function(){
+  try{
+    const words = (window.K_DATA && window.K_DATA.a1) || await (await fetch('data/a1.json')).json();
+    const days = Math.floor(Date.now()/86400000);
+    const w = words[days % words.length];
+    document.getElementById('wotd').innerHTML = `<div class="en" style="font-size:30px;font-weight:800">${w.w}</div>
+      <div class="ipa" style="color:var(--warm)">${w.ipa}</div>
+      <div style="font-size:19px;font-weight:700;margin-top:6px">${w.ar}</div>
+      <div class="muted small" style="margin-top:6px">نطق الشارع: <span class="en" style="font-weight:700">${w.street}</span></div>
+      <div class="pron"><button onclick="playClip('a1','${w.slug}','us','${w.w}',this)">🔊 نطق عادي</button>
+      <button onclick="playClip('a1','${w.slug}','street','${w.w}',this)">🗣️ نطق الشارع</button>
+      <a class="btn ghost small" href="word.html?w=${w.slug}">صفحة الكلمة</a></div>`;
+    const tally = {};
+    words.forEach(x => (x.tags||[]).forEach(t => tally[t]=(tally[t]||0)+1));
+    document.getElementById('hometopics').innerHTML = Object.keys(tally).sort((a,b)=>tally[b]-tally[a]).slice(0,12)
+      .map(t => `<a class="chip" href="words.html?topic=${t}">${TOPICS[t]||t}<span class="n">${tally[t]}</span></a>`).join('');
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
