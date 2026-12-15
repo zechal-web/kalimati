@@ -1,0 +1,286 @@
+/* كلماتي — منطق الموقع */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- theme ---------- */
+(function theme(){
+  const saved = LS.get('k_theme', null);
+  const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+function toggleTheme(){
+  const cur = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  LS.set('k_theme', next);
+  $$('.js-theme').forEach(b => b.textContent = next === 'dark' ? '☀' : '☾');
+}
+
+/* ---------- speech ---------- */
+function pickVoice(lang){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return vs.find(v => v.lang === lang) || vs.find(v => v.lang && v.lang.startsWith(lang.slice(0,2))) || null;
+}
+function speak(text, opts={}){
+  if(!('speechSynthesis' in window)) return false;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = opts.lang || 'en-US';
+    u.rate = opts.rate || 0.95;
+    u.pitch = opts.pitch || 1;
+    const v = pickVoice(u.lang);
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+/* plays /audio/<level>/<slug>-<mode>.mp3 if it exists, otherwise speaks */
+function playClip(level, slug, mode, text, btn){
+  const url = `audio/${level}/${slug}-${mode}.mp3`;
+  let done = false;
+  const reset = () => { if(btn){ btn.classList.remove('playing'); } };
+  if(btn){ btn.classList.add('playing'); }
+  try{
+    const a = new Audio(url);
+    a.addEventListener('playing', () => { done = true; });
+    a.addEventListener('ended', reset);
+    a.addEventListener('error', () => { if(done) return; reset(); speak(text, {rate: mode === 'street' ? 0.82 : 0.95}); });
+    const p = a.play();
+    if(p && p.catch) p.catch(() => { if(!done){ reset(); speak(text, {rate: mode === 'street' ? 0.82 : 0.95}); } });
+  }catch(e){ reset(); speak(text, {rate: mode === 'street' ? 0.82 : 0.95}); }
+}
+
+/* ---------- onboarding ---------- */
+const QUIZ = [
+  {key:'why', q:'بتذاكر إنجليزي ليه؟', opts:[['travel','عشان أسافر'],['work','عشان الشغل'],['study','عشان الدراسة'],['media','أفلام ومسلسلات'],['all','كل ده']]},
+  {key:'level', q:'مستواك دلوقتي إيه؟', opts:[['zero','مبتدئ خالص'],['a1','أعرف أساسيات'],['a2','بعرف أتكلم شوية'],['b1','متوسط']]},
+  {key:'minutes', q:'كام دقيقة تقدر تديها كل يوم؟', opts:[['10','10 دقايق'],['20','20 دقيقة'],['40','40 دقيقة'],['60','ساعة']]}
+];
+function planText(p){
+  const why = {travel:'السفر', work:'الشغل', study:'الدراسة', media:'الأفلام', all:'كل حاجة'}[p.why] || 'هدفك';
+  const mins = Number(p.minutes || 20);
+  const words = Math.max(5, Math.round(mins / 1.5));
+  const level = {zero:'A1 من الأول', a1:'A1 مع مراجعة الأساسيات', a2:'A1 سريع وبعدها A2', b1:'A1 للمراجعة السريعة'}[p.level] || 'A1';
+  return {title:`خطتك: ${level}`, body:`${mins} دقيقة في اليوم ناحية ${why}. ابدأ بـ ${words} كلمة جديدة + ${Math.max(2, Math.round(mins/10))} عبارات من قسم الشارع + حلقة بودكاست واحدة. القاعدة الوحيدة: كل يوم، ولو 10 دقايق.`};
+}
+function renderPlan(){
+  const p = LS.get('k_plan', null);
+  const box = $('#planbox');
+  if(!box) return;
+  if(!p){ box.innerHTML = `<h3>لسه معملتش خطتك</h3><p class="muted small">3 أسئلة صغيرة ونعملك خطة على مقاسك.</p><button class="btn primary small" onclick="openQuiz()">اعمل خطتي</button>`; return; }
+  const t = planText(p);
+  box.innerHTML = `<h3>${t.title}</h3><p class="muted small" style="margin:6px 0 12px">${t.body}</p><div class="chips" style="margin:0"><span class="chip on">${p.minutes} دقيقة/يوم</span><a class="chip" href="words.html">ابدأ الكلمات</a><button class="chip" onclick="openQuiz()">تعديل</button></div>`;
+}
+let quizState = {};
+function openQuiz(){
+  quizState = LS.get('k_plan', {}) || {};
+  const m = $('#quiz');
+  m.classList.add('open');
+  const box = $('#quizbody');
+  box.innerHTML = QUIZ.map(q => `<p class="q">${q.q}</p><div class="opts" data-key="${q.key}">${q.opts.map(([v,l]) => `<button data-v="${v}" class="${quizState[q.key]===v?'sel':''}">${l}</button>`).join('')}</div>`).join('') + `<div style="margin-top:18px;display:flex;gap:8px"><button class="btn primary" onclick="saveQuiz()">احفظ خطتي</button><button class="btn ghost" onclick="closeQuiz()">بعدين</button></div>`;
+  $$('#quizbody .opts button').forEach(b => b.onclick = () => {
+    const k = b.parentElement.dataset.key;
+    quizState[k] = b.dataset.v;
+    $$('button', b.parentElement).forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel');
+  });
+}
+function closeQuiz(){ $('#quiz').classList.remove('open'); }
+function saveQuiz(){
+  LS.set('k_plan', quizState);
+  closeQuiz();
+  renderPlan();
+  if(window.__afterPlan) window.__afterPlan();
+}
+
+/* ---------- data ---------- */
+let WORDS = null, STREET = null, POD = null;
+async function loadWords(){
+  if(WORDS) return WORDS;
+  if(window.K_DATA && window.K_DATA.a1){ WORDS = window.K_DATA.a1; return WORDS; }
+  const r = await fetch('data/a1.json'); WORDS = await r.json(); return WORDS;
+}
+async function loadStreet(){
+  if(window.K_DATA && window.K_DATA.street) return window.K_DATA.street;
+  return (await fetch('data/street.json')).json();
+}
+async function loadPod(){
+  if(window.K_DATA && window.K_DATA.podcast) return window.K_DATA.podcast;
+  return (await fetch('data/podcast.json')).json();
+}
+function slugOf(w){ return w.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+const TOPICS = {
+  daily:'الحياة اليومية', grammar:'كلمات أساسية', school:'الدراسة', time:'الوقت', food:'الأكل',
+  media:'الميديا', feelings:'المشاعر', travel:'السفر', numbers:'الأرقام', people:'الناس',
+  home:'البيت', nature:'الطبيعة', family:'العيلة', work:'الشغل', tech:'التكنولوجيا',
+  sport:'الرياضة', body:'الجسم', money:'الفلوس', clothes:'اللبس', health:'الصحة',
+  shopping:'الشوبينج', colors:'الألوان', transport:'المواصلات', weather:'الجو', politics:'السياسة'
+};
+const POS = {noun:'اسم', verb:'فعل', adj:'صفة', adv:'ظرف', prep:'حرف جر', pron:'ضمير', conj:'أداة ربط', det:'أداة تحديد', num:'عدد', modal:'فعل مساعد', interj:'تعجب', phr:'عبارة'};
+
+/* ---------- words page ---------- */
+async function initWords(){
+  const list = $('#wlist'); if(!list) return;
+  const words = await loadWords();
+  const favs = LS.get('k_favs', []);
+  const params = new URLSearchParams(location.search);
+  let state = {q:'', topic:params.get('topic') || '', pos:'', fav:params.get('fav')==='1'};
+  const countEl = $('#wcount');
+  const topicChips = $('#topicchips');
+  const tally = {};
+  words.forEach(w => (w.tags||[]).forEach(t => tally[t] = (tally[t]||0)+1));
+  topicChips.innerHTML = `<button class="chip ${!state.topic?'on':''}" data-t="">الكل<span class="n">${words.length}</span></button>` +
+    Object.keys(tally).sort((a,b)=>tally[b]-tally[a]).map(t => `<button class="chip ${state.topic===t?'on':''}" data-t="${t}">${TOPICS[t]||t}<span class="n">${tally[t]}</span></button>`).join('');
+  $$('#topicchips .chip').forEach(c => c.onclick = () => {
+    state.topic = c.dataset.t;
+    $$('#topicchips .chip').forEach(x => x.classList.toggle('on', x === c));
+    render();
+  });
+  const q = $('#wsearch');
+  if(q) q.oninput = () => { state.q = q.value.trim().toLowerCase(); render(); };
+  $$('#poschips .chip').forEach(c => c.onclick = () => {
+    state.pos = state.pos === c.dataset.p ? '' : c.dataset.p;
+    $$('#poschips .chip').forEach(x => x.classList.toggle('on', x.dataset.p === state.pos));
+    render();
+  });
+  const favBtn = $('#favfilter');
+  if(favBtn) favBtn.onclick = () => { state.fav = !state.fav; favBtn.classList.toggle('on', state.fav); render(); };
+
+  function render(){
+    let rows = words;
+    if(state.topic) rows = rows.filter(w => (w.tags||[]).includes(state.topic));
+    if(state.pos) rows = rows.filter(w => w.pos === state.pos);
+    if(state.fav) rows = rows.filter(w => favs.includes(w.slug));
+    if(state.q){
+      const latin = state.q.replace(/[^a-z]/g,'');
+      rows = rows.filter(w => w.w.toLowerCase().includes(state.q) || (w.ar||'').includes(state.q) || (latin.length > 0 && w.w.toLowerCase().replace(/[^a-z]/g,'').startsWith(latin)));
+    }
+    if(countEl) countEl.textContent = rows.length;
+    list.innerHTML = rows.map(w => `<a class="wordcard" href="word.html?w=${w.slug}">
+      <div class="w en">${w.w}${favs.includes(w.slug)?' <span style="color:var(--warm)">★</span>':''}</div>
+      <div class="ar">${w.ar}</div><div class="ipa">${w.ipa}</div></a>`).join('') || '<p class="muted">مفيش نتايج هنا. جرب كلمة تانية، أو بص في <a href="street.html" style="color:var(--accent);font-weight:700">عبارات الشارع</a>.</p>';
+  }
+  render();
+}
+
+/* ---------- word page ---------- */
+async function initWord(){
+  const host = $('#word'); if(!host) return;
+  const words = await loadWords();
+  const slug = new URLSearchParams(location.search).get('w') || words[0].slug;
+  const i = words.findIndex(w => w.slug === slug);
+  if(i < 0){ host.innerHTML = '<p class="muted">الكلمة مش موجودة. <a href="words.html">ارجع للكلمات</a></p>'; return; }
+  const w = words[i];
+  const favs = LS.get('k_favs', []);
+  document.title = `${w.w} — ${w.ar} | كلماتي`;
+  host.innerHTML = `
+  <div class="wordhead">
+    <div class="wtop">
+      <div>
+        <div class="big en">${w.w}</div>
+        <div class="ipa">${w.ipa}</div>
+        <div class="streetbox"><span class="muted small">نطق الشارع: </span><span class="street-en">${w.street}</span></div>
+      </div>
+      <div class="pron">
+        <button onclick="playClip('a1','${w.slug}','us','${w.w.replace(/'/g,"\\'")}',this)"><span>🔊</span> نطق عادي <span class="tag">US</span></button>
+        <button onclick="playClip('a1','${w.slug}','street','${w.w.replace(/'/g,"\\'")}',this)"><span>🗣️</span> نطق الشارع <span class="tag">casual</span></button>
+        <button class="fav ${favs.includes(w.slug)?'on':''}" id="favbtn">${favs.includes(w.slug)?'★ محفوظة':'☆ احفظ'}</button>
+      </div>
+    </div>
+    <div class="meaning">${w.ar}</div>
+    <div class="chips">${(w.tags||[]).map(t => `<a class="chip" href="words.html?topic=${t}">${TOPICS[t]||t}</a>`).join('')}<span class="chip">${POS[w.pos]||w.pos}</span></div>
+  </div>
+  <h2 style="font-size:20px;margin:18px 0 0">أمثلة</h2>
+  <ul class="exlist">${(w.ex||[]).map((e,k) => `<li><div class="exen en">${e.en}</div><div class="exar">${e.ar}</div>
+    <button class="btn ghost small play" onclick="speak('${e.en.replace(/'/g,"\\'")}',{rate:.92})">🔊 اسمع الجملة</button></li>`).join('')}</ul>
+  <div class="nav2">
+    ${i>0?`<a href="word.html?w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${words[i-1].w}</div></a>`:'<span></span>'}
+    ${i<words.length-1?`<a href="word.html?w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${words[i+1].w}</div></a>`:'<span></span>'}
+  </div>`;
+  const fb = $('#favbtn');
+  if(fb) fb.onclick = () => {
+    const cur = LS.get('k_favs', []);
+    const has = cur.includes(w.slug);
+    const next = has ? cur.filter(x => x !== w.slug) : cur.concat(w.slug);
+    LS.set('k_favs', next);
+    fb.classList.toggle('on', !has);
+    fb.textContent = !has ? '★ محفوظة' : '☆ احفظ';
+  };
+}
+
+/* ---------- street ---------- */
+async function initStreet(){
+  const host = $('#street'); if(!host) return;
+  STREET = await loadStreet();
+  host.innerHTML = STREET.map(p => `<div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap">
+      <div><div class="en" style="font-size:22px;font-weight:800">${p.p}</div>
+      <div class="muted small">${p.note||''}</div></div>
+      <div class="pron" style="margin:0">
+        <button onclick="playClip('street','${p.slug}','us','${p.p.replace(/'/g,"\\'")}',this)">🔊</button>
+        <button onclick="playClip('street','${p.slug}','street','${p.p.replace(/'/g,"\\'")}',this)">🗣️</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;font-size:18px;font-weight:700">${p.ar}</div>
+    <ul class="exlist">${p.ex.map(e => `<li><div class="exen en">${e.en}</div><div class="exar">${e.ar}</div></li>`).join('')}</ul>
+  </div>`).join('');
+}
+
+/* ---------- podcast ---------- */
+async function initPod(){
+  const host = $('#pod'); if(!host) return;
+  POD = await loadPod();
+  host.innerHTML = POD.map(e => `<div class="card ep">
+    <div class="head">
+      <div class="num en">${e.id.replace('ep','')}</div>
+      <div style="flex:1"><div style="font-weight:800;font-size:18px">${e.title}</div><div class="muted small">${e.titleAr} · ${e.level}</div></div>
+      <button class="btn primary small" onclick="playEpisode('${e.id}',this)">▶ اسمع</button>
+      <button class="btn ghost small" onclick="toggleTranscript('${e.id}')">النص</button>
+    </div>
+    <p class="muted small" style="margin:6px 0 0">${e.summary}</p>
+    <div class="transcript" id="tr-${e.id}">${e.lines.map(l => `<p><span class="en" style="font-weight:600">${l.en}</span><span class="ar">${l.ar}</span></p>`).join('')}</div>
+  </div>`).join('');
+}
+function toggleTranscript(id){ $('#tr-'+id).classList.toggle('open'); }
+let podStop = false;
+function playEpisode(id, btn){
+  const ep = POD.find(e => e.id === id); if(!ep) return;
+  podStop = true;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  try{
+    const a = new Audio(`audio/podcast/${id}.mp3`);
+    a.play().then(() => {}).catch(() => speakEpisode(ep, btn));
+  }catch(e){ speakEpisode(ep, btn); }
+  $('#tr-'+id).classList.add('open');
+}
+function speakEpisode(ep, btn){
+  podStop = false;
+  const old = btn.textContent; btn.textContent = '⏹ وقف';
+  btn.onclick = () => { podStop = true; speechSynthesis.cancel(); btn.textContent = old; btn.onclick = () => playEpisode(ep.id, btn); };
+  let i = 0;
+  const next = () => {
+    if(podStop || i >= ep.lines.length){ btn.textContent = old; btn.onclick = () => playEpisode(ep.id, btn); return; }
+    const u = new SpeechSynthesisUtterance(ep.lines[i].en);
+    u.lang = 'en-US'; u.rate = 0.9;
+    const v = pickVoice('en-US'); if(v) u.voice = v;
+    u.onend = () => { i++; setTimeout(next, 350); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+
+/* ---------- boot ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  $$('.js-theme').forEach(b => { b.onclick = toggleTheme; b.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'; });
+  const path = location.pathname.split('/').pop() || 'index.html';
+  $$('nav.main a').forEach(a => { if(a.getAttribute('href') === path) a.classList.add('active'); });
+  renderPlan();
+  if(!LS.get('k_plan', null) && $('#quiz') && path === 'index.html' && !location.search.includes('noquiz')){ setTimeout(openQuiz, 700); }
+  initWords(); initWord(); initStreet(); initPod();
+  if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+});
