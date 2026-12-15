@@ -282,5 +282,9 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPlan();
   if(!LS.get('k_plan', null) && $('#quiz') && path === 'index.html' && !location.search.includes('noquiz')){ setTimeout(openQuiz, 700); }
   initWords(); initWord(); initStreet(); initPod();
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((es) => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin:'0px 0px -8% 0px'});
+    $$('.reveal').forEach(el => io.observe(el));
+  } else { $$('.reveal').forEach(el => el.classList.add('in')); }
   if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 });
