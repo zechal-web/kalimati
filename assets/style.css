@@ -129,21 +129,23 @@ a.card:hover,.card.hover:hover{transform:translateY(-4px);box-shadow:var(--sh2);
 .wordcard .ipa{color:var(--gold);font-size:12.5px;margin-top:3px;font-family:var(--en);font-weight:600}
 
 /* word page */
-.wordhead{max-width:860px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px 28px 26px;margin-top:24px;box-shadow:var(--sh2);position:relative;overflow:hidden}
+.wordhead{max-width:800px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px 28px 26px;margin-top:24px;box-shadow:var(--sh2);position:relative;overflow:hidden}
 .wordhead::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--em),var(--gold) 70%,transparent)}
 .wordhead::after{content:"";position:absolute;inset:auto -60px -90px auto;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(184,132,42,.12),transparent 70%);pointer-events:none}
-.wtop{display:flex;justify-content:space-between;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.wtop{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.wtop>div:first-child{width:100%}
+.wtop .pron{margin-top:14px}
 .wordhead .big{font-size:clamp(42px,9vw,66px);font-weight:800;letter-spacing:-2.4px;line-height:1;direction:ltr;text-align:right;color:var(--ink)}
 .wordhead .ipa{color:var(--gold);font-size:18px;margin-top:10px;text-align:right;font-weight:600;letter-spacing:.2px}
-.pron{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0}
+.pron{display:flex;gap:10px;flex-wrap:wrap;margin:0}
 .pron button{display:inline-flex;align-items:center;gap:9px;padding:13px 17px;border-radius:15px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
 .pron button:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:var(--em);background:var(--card)}
 .pron button:active{transform:translateY(0) scale(.98)}
 .pron .tag{font-size:11px;font-weight:800;color:var(--muted);font-family:var(--en);text-transform:uppercase;letter-spacing:.5px}
 .streetbox{background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);border-radius:13px;padding:9px 15px;display:inline-block;margin-top:12px}
 .streetbox .street-en{font-weight:800;color:var(--gold);font-size:16.5px}
-.meaning{font-size:28px;font-weight:900;margin:22px 0 4px;letter-spacing:-.6px}
-.exlist{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px;max-width:860px;counter-reset:ex}
+.meaning{font-size:30px;font-weight:900;margin:26px 0 4px;letter-spacing:-.6px;padding-top:20px;border-top:1px solid var(--line2)}
+.exlist{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px;max-width:800px;counter-reset:ex}
 .exlist li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px 20px 18px 62px;box-shadow:var(--sh1);transition:box-shadow .18s,transform .18s}
 .exlist li:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
 .exlist li::before{counter-increment:ex;content:counter(ex);position:absolute;left:18px;top:18px;width:26px;height:26px;border-radius:9px;background:var(--em-soft);color:var(--em);font-family:var(--en);font-size:13px;font-weight:800;display:grid;place-items:center}
@@ -151,7 +153,7 @@ a.card:hover,.card.hover:hover{transform:translateY(-4px);box-shadow:var(--sh2);
 .exlist .exar{color:var(--muted);font-size:15px;margin-top:7px}
 .exlist .play{margin-top:12px}
 .pill{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--em-soft);color:var(--em);font-size:13px;font-weight:800}
-.nav2{display:flex;justify-content:space-between;gap:12px;margin:30px 0 48px;max-width:860px}
+.nav2{display:flex;justify-content:space-between;gap:12px;margin:30px 0 48px;max-width:800px}
 .nav2 a{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 18px;box-shadow:var(--sh1);transition:transform .16s,box-shadow .16s}
 .nav2 a:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 .nav2 .lbl{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.3px}
