@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>كلماتي — إنجليزي بجد بالمعنى المصري</title>
+<title>أكسنت — إنجليزي بجد بالمعنى المصري</title>
 <meta name="description" content="883 كلمة إنجليزي من قائمة أكسفورد A1 بالمعنى المصري، جمل أصلية، ونطقين: نطق عادي ونطق شارع أمريكي. مع عبارات الشارع والبودكاست.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>ك</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>أ</text></svg>">
 </head>
 <body>
 <header class="site">
   <div class="wrap bar">
-    <a class="brand" href="index.html"><span class="logo">ك</span> كلماتي</a>
+    <a class="brand" href="index.html"><span class="logo">أ</span> أكسنت</a>
     <nav class="main">
       <a href="index.html">الرئيسية</a>
       <a href="words.html">الكلمات</a>
@@ -26,15 +27,22 @@
 
 <main class="wrap">
   <section class="hero">
+    <span class="badge">✦ مستوى A1 كامل · ٩٠١ كلمة · نطقين لكل كلمة</span>
     <h1>إنجليزي <span class="hl">بجد</span>،<br>بالمعنى اللي بتفهمه</h1>
     <p class="lead">٨٨٣ كلمة من قائمة أكسفورد A1 — كل كلمة بمعناها بالمصري، جمل من عندنا، ونطقين: نطق عادي ونطق شارع أمريكي. وكمان عبارات الشارع اللي بتتقال فعلًا وبودكاست من A1 لـ C1.</p>
     <div class="cta">
       <a class="btn primary" href="words.html">ابدأ من A1</a>
       <button class="btn ghost" onclick="openQuiz()">اعمل خطتي (3 أسئلة)</button>
     </div>
+    <div class="statrow">
+      <div class="it"><span class="n">901</span><span class="l">كلمة بمعنى مصري</span></div>
+      <div class="it"><span class="n">1,802</span><span class="l">جملة أصلية</span></div>
+      <div class="it"><span class="n">49</span><span class="l">عبارة شارع</span></div>
+      <div class="it"><span class="n">6</span><span class="l">حلقات بودكاست</span></div>
+    </div>
   </section>
 
-  <section class="section">
+  <section class="section reveal">
     <div class="grid g3">
       <div class="card"><div class="stat en">883</div><h3>كلمة A1</h3><p class="muted small" style="margin:0">من قائمة أكسفورد، بمعنى مصري وجمل أصلية.</p></div>
       <div class="card"><div class="stat en">49</div><h3>عبارة شارع</h3><p class="muted small" style="margin:0">gonna، wanna، ain't، my bad — زي ما بتتقال.</p></div>
@@ -42,25 +50,25 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section reveal">
     <h2>خطتك</h2>
     <p class="sub">3 أسئلة صغيرة، ونعملك خطة على مقاس وقتك وهدفك.</p>
     <div class="card" id="planbox"></div>
   </section>
 
-  <section class="section">
+  <section class="section reveal">
     <h2>كلمة النهاردة</h2>
     <p class="sub">كلمة جديدة كل يوم — بنفس المعنى والنطقين.</p>
     <div id="wotd" class="card"><p class="muted small">جاري التحميل…</p></div>
   </section>
 
-  <section class="section">
+  <section class="section reveal">
     <h2>المواضيع</h2>
     <p class="sub">اختار اللي يهمك: سفر، شغل، أكل، سياسة، مشاعر، ومذاكرة.</p>
     <div class="chips" id="hometopics"></div>
   </section>
 
-  <section class="section">
+  <section class="section reveal">
     <h2>إزاي تستخدم الموقع</h2>
     <div class="grid g3">
       <div class="card"><h3>1. اسمع مرتين</h3><p class="muted small" style="margin:0">زرار النطق العادي، وبعده زرار نطق الشارع — تسمع الفرق في نفس الكلمة.</p></div>
