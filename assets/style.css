@@ -50,7 +50,7 @@ nav.main a.active{background:var(--ink);color:var(--bg);box-shadow:var(--sh1)}
   background:radial-gradient(48% 55% at 72% 28%,rgba(15,122,99,.20),transparent 72%),radial-gradient(42% 48% at 18% 8%,rgba(189,134,40,.20),transparent 70%);
   filter:blur(6px)}
 .badge{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;width:fit-content;background:var(--gold-soft);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:800;margin-bottom:18px}
-.hero h1{font-size:clamp(31px,7vw,58px);line-height:1.22;margin:0 0 16px;letter-spacing:0;font-weight:900}
+.hero h1{font-size:clamp(30px,6.6vw,56px);line-height:1.42;margin:0 0 14px;letter-spacing:0;font-weight:900}
 .hero h1 .hl{position:relative;color:var(--em)}
 .hero h1 .hl::after{content:"";position:absolute;inset:auto 0 4px 0;height:10px;background:var(--gold-soft);z-index:-1;border-radius:4px}
 .hero p.lead{color:var(--ink2);font-size:clamp(16px,2.2vw,19px);margin:0 0 26px;max-width:620px;line-height:1.9}
