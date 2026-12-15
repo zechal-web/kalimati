@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>أ</text></svg>">
 </head>
 <body>
-<div class="devbar"><div class="wrap in"><span class="dot"></span><span class="pill">قيد التطوير</span><span>الإصدار الأول: مستوى A1 كامل ومتاح. ومستويات A2 · B1 · B2 · C1 في الطريق.</span><a href="about.html">اعرف أكتر ←</a></div></div>
+<div class="devbar"><div class="wrap in"><span class="dot"></span><span class="pill">قيد التطوير</span><span>A1 و A2 متاحين الآن (1,683 كلمة). ومستويات B1 · B2 · C1 في الطريق.</span><a href="about.html">اعرف أكتر ←</a></div></div>
 <header class="site">
   <div class="wrap bar">
     <a class="brand" href="index.html"><span class="logo">أ</span> أكسنت</a>
@@ -23,6 +23,7 @@
 <main class="wrap">
   <section class="section">
     <span class="eyebrow">Browse by topic</span><h2>المواضيع</h2>
+    <div class="chips" id="toplevels"></div>
     <p class="sub">كل موضوع فيه كلماته. اضغط على أي موضوع تشوف كلماته لوحدها.</p>
     <div class="grid g3" id="topicgrid"></div>
   </section>
@@ -33,11 +34,13 @@
 <script>
 document.getElementById('year').textContent = new Date().getFullYear();
 (async function(){
-  const words = (window.K_DATA && window.K_DATA.a1) || await (await fetch('data/a1.json')).json();
+  const level = (new URLSearchParams(location.search).get('level') === 'a2') ? 'a2' : 'a1';
+  document.getElementById('toplevels').innerHTML = ['a1','a2'].map(l => `<a class="chip ${l===level?'on':''}" href="topics.html?level=${l}">${l.toUpperCase()}</a>`).join('');
+  const words = (window.K_DATA && window.K_DATA[level]) || await (await fetch('data/'+level+'.json')).json();
   const tally = {};
   words.forEach(x => (x.tags||[]).forEach(t => { (tally[t] = tally[t] || []).push(x.w); }));
   const order = Object.keys(tally).sort((a,b)=>tally[b].length-tally[a].length);
-  document.getElementById('topicgrid').innerHTML = order.map(t => `<a class="card" href="words.html?topic=${t}">
+  document.getElementById('topicgrid').innerHTML = order.map(t => `<a class="card" href="words.html?level=${level}&topic=${t}">
     <h3>${TOPICS[t]||t}</h3>
     <div class="stat" style="font-size:24px">${tally[t].length}</div>
     <p class="muted small en" style="margin:4px 0 0;direction:ltr;text-align:start">${tally[t].slice(0,5).join(' · ')}</p></a>`).join('');
