@@ -53,13 +53,15 @@ function playClip(level, slug, mode, text, btn){
   const attempt = () => {
     if(i >= modes.length){ fallback(); return; }
     const url = `audio/${level}/${slug}-${modes[i++]}.mp3`;
+    let handled = false;
+    const next = () => { if(handled) return; handled = true; attempt(); };
     try{
       const a = new Audio(url);
       a.addEventListener('ended', reset);
-      a.addEventListener('error', attempt);
+      a.addEventListener('error', next);
       const p = a.play();
-      if(p && p.catch) p.catch(attempt);
-    }catch(e){ attempt(); }
+      if(p && p.catch) p.catch(next);
+    }catch(e){ next(); }
   };
   if(btn) btn.classList.add('playing');
   attempt();
