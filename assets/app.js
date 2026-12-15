@@ -103,7 +103,7 @@ function saveQuiz(){
 }
 
 /* ---------- data ---------- */
-const LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:false}, b1:{label:'B1', live:false}, b2:{label:'B2', live:false}, c1:{label:'C1', live:false}};
+const LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:true}, b1:{label:'B1', live:false}, b2:{label:'B2', live:false}, c1:{label:'C1', live:false}};
 const WORD_CACHE = {};
 let STREET = null, POD = null;
 function levelOf(x){ return (LEVELS[x] && LEVELS[x].live) ? x : 'a1'; }
@@ -127,7 +127,7 @@ const TOPICS = {
   media:'الميديا', feelings:'المشاعر', travel:'السفر', numbers:'الأرقام', people:'الناس',
   home:'البيت', nature:'الطبيعة', family:'العيلة', work:'الشغل', tech:'التكنولوجيا',
   sport:'الرياضة', body:'الجسم', money:'الفلوس', clothes:'اللبس', health:'الصحة',
-  shopping:'الشوبينج', colors:'الألوان', transport:'المواصلات', weather:'الجو', politics:'السياسة'
+  shopping:'الشوبينج', colors:'الألوان', transport:'المواصلات', weather:'الجو', politics:'السياسة', history:'التاريخ'
 };
 const POS = {noun:'اسم', verb:'فعل', adj:'صفة', adv:'ظرف', prep:'حرف جر', pron:'ضمير', conj:'أداة ربط', det:'أداة تحديد', num:'عدد', modal:'فعل مساعد', interj:'تعجب', phr:'عبارة'};
 
