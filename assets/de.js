@@ -1,5 +1,5 @@
 /* German section: list page + word page. Nouns always show der/die/das and the plural. */
-const DE_LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:false}};
+const DE_LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:true}};
 const DE_CACHE = {};
 function deLevelOf(x){ return (DE_LEVELS[x] && DE_LEVELS[x].live) ? x : 'a1'; }
 async function loadDe(level){
