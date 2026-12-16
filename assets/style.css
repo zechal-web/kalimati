@@ -264,3 +264,12 @@ footer.site .fl a:hover{color:var(--em)}
 .ginput:focus{outline:2px solid var(--em);border-color:var(--em)}
 .gmsg{min-height:30px;font-weight:700}
 .gmsg.good{color:var(--em)}.gmsg.bad{color:#c2410c}
+
+/* german article colours */
+.art{font-family:var(--en);font-weight:800;font-size:.72em;padding:2px 9px;border-radius:8px;vertical-align:middle;letter-spacing:.3px}
+.art-der{background:#e0ecff;color:#1d4ed8}
+.art-die{background:#ffe4e6;color:#be123c}
+.art-das{background:#e3f6ea;color:#15803d}
+[data-theme="dark"] .art-der{background:#1e3a8a;color:#bfdbfe}
+[data-theme="dark"] .art-die{background:#881337;color:#fecdd3}
+[data-theme="dark"] .art-das{background:#14532d;color:#bbf7d0}
