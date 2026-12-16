@@ -202,6 +202,7 @@ async function initWord(){
   if(i < 0){ host.innerHTML = '<p class="muted">الكلمة مش موجودة. <a href="words.html">ارجع للكلمات</a></p>'; return; }
   const w = words[i];
   const favs = LS.get('k_favs', []);
+  { const seen = LS.get('k_seen', []) || []; const key = level+'/'+w.slug; if(!seen.includes(key)){ seen.push(key); LS.set('k_seen', seen); } }
   document.title = `${w.w} — ${w.ar} | كلماتي`;
   host.innerHTML = `
   <div class="wordhead">

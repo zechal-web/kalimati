@@ -244,3 +244,23 @@ footer.site .fl a:hover{color:var(--em)}
   body{background:#fff;color:#000}
   .card,.wordhead,.exlist li{box-shadow:none;border-color:#ccc}
 }
+
+/* games */
+.gcenter{text-align:center;display:grid;gap:12px;justify-items:center;padding:26px 18px}
+.gprog{display:grid;gap:8px;margin-bottom:12px}
+.gbar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--em),var(--gold));border-radius:99px;transition:width .25s}
+.fcard{perspective:1000px;position:relative;min-height:280px;cursor:pointer;outline:none}
+.fcard .fface{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh2);display:grid;align-content:center;justify-items:center;gap:6px;padding:22px 16px;text-align:center;backface-visibility:hidden;transition:transform .45s}
+.fcard .back{transform:rotateY(180deg)}
+.fcard.flip .front{transform:rotateY(180deg)}
+.fcard.flip .back{transform:rotateY(0)}
+.fcard .big{font-size:40px;font-weight:800}
+.fcard .tag{font-size:11px;font-weight:800;color:var(--muted);font-family:var(--en)}
+.gbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.gpic{font-size:96px;line-height:1.1}
+.gmask{font-size:26px;letter-spacing:3px;font-weight:800;direction:ltr;min-height:36px}
+.ginput{width:min(320px,100%);padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:20px;text-align:center;font-family:var(--en)}
+.ginput:focus{outline:2px solid var(--em);border-color:var(--em)}
+.gmsg{min-height:30px;font-weight:700}
+.gmsg.good{color:var(--em)}.gmsg.bad{color:#c2410c}
