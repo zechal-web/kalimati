@@ -252,7 +252,8 @@ async function initStreet(){
       </div>
     </div>
     <div style="margin-top:10px;font-size:18px;font-weight:700">${p.ar}</div>
-    <ul class="exlist">${p.ex.map(e => `<li><div class="exen en">${e.en}</div><div class="exar">${e.ar}</div></li>`).join('')}</ul>
+    <ul class="exlist">${p.ex.map((e,k) => `<li><div class="exen en">${e.en}</div><div class="exar">${e.ar}</div>
+      <button class="btn ghost small play" onclick="playClip('street','${p.slug}','ex${k+1}','${e.en.replace(/'/g,"\\'")}',this)">🔊 اسمع الجملة</button></li>`).join('')}</ul>
   </div>`).join('');
 }
 
