@@ -53,7 +53,8 @@ async function initDeWord(){
   const qs = new URLSearchParams(location.search);
   const level = deLevelOf(qs.get('level'));
   const words = await loadDe(level);
-  const i = Math.max(0, words.findIndex(w => w.slug === qs.get('w')));
+  const i = words.findIndex(w => w.slug === qs.get('w'));
+  if(i<0){ host.innerHTML=`<p class="muted">الكلمة دي مش موجودة. <a href="german.html?level=${level}">ارجع لقائمة الكلمات</a></p>`; return; }
   const w = words[i];
   { const seen = LS.get('k_seen_de', []) || []; const k = level+'/'+w.slug; if(!seen.includes(k)){ seen.push(k); LS.set('k_seen_de', seen); } }
   document.title = `${w.art?w.art+' ':''}${w.w} — ${w.ar} | أكسنت`;
