@@ -111,7 +111,7 @@ function saveQuiz(){
 }
 
 /* ---------- data ---------- */
-const LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:true}, b1:{label:'B1', live:true}, b2:{label:'B2', live:true}, c1:{label:'C1', live:false}};
+const LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:true}, b1:{label:'B1', live:true}, b2:{label:'B2', live:true}, c1:{label:'C1', live:true}};
 const WORD_CACHE = {};
 let STREET = null, POD = null;
 function levelOf(x){ return (LEVELS[x] && LEVELS[x].live) ? x : 'a1'; }
