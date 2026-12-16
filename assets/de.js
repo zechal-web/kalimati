@@ -57,29 +57,32 @@ async function initDeWord(){
   const w = words[i];
   { const seen = LS.get('k_seen_de', []) || []; const k = level+'/'+w.slug; if(!seen.includes(k)){ seen.push(k); LS.set('k_seen_de', seen); } }
   document.title = `${w.art?w.art+' ':''}${w.w} — ${w.ar} | أكسنت`;
-  const q = s => s.replace(/'/g,"\\'");
   host.innerHTML = `
   <span class="eyebrow">Deutsch · ${DE_LEVELS[level].label}</span>
   <div class="wordhead"><div class="wtop"><div>
     <div class="big en">${deTitle(w)}</div>
     <div class="ipa">${deEsc(w.ipa)}</div>
-    ${w.art ? `<div class="muted small" style="margin-top:8px">الجمع: <b class="en">die ${deEsc(pluralForm(w))}</b>${w.pl==='-'?' (نفس الشكل)':''}</div>` : ''}
+    ${w.art ? `<div class="muted small" style="margin-top:8px">${w.slug==='eltern'?'جمع بس':hasPlural(w)?`الجمع: <b class="en">die ${deEsc(pluralForm(w))}</b>${w.pl==='-'?' (نفس الشكل)':''}`:'مفيش جمع شائع'}</div>` : ''}
     ${w.inf ? `<div class="streetbox"><span class="muted small">في الكلام العادي: </span><span class="street-en">${deEsc(w.inf)}</span></div>` : ''}
   </div>
   <div class="pron">
-    <button onclick="playDe('${level}','${w.slug}','word','${q((w.art?w.art+' ':'')+w.w)}',this)"><span>🔊</span> نطق <span class="tag">DE</span></button>
-    ${w.inf ? `<button onclick="playDe('${level}','${w.slug}','informal','${q(w.inf)}',this)"><span>🗣️</span> كلام عادي <span class="tag">casual</span></button>` : ''}
+    <button data-clip="word"><span>🔊</span> نطق <span class="tag">DE</span></button>
+    ${w.inf ? `<button data-clip="informal"><span>🗣️</span> كلام عادي <span class="tag">casual</span></button>` : ''}
   </div></div>
   <div class="meaning">${deEsc(w.ar)}</div>
   <div class="chips">${(w.tags||[]).map(t => `<span class="chip">${TOPICS[t]||t}</span>`).join('')}<span class="chip">${DE_POS[w.pos]||w.pos}</span></div></div>
   <h2 style="font-size:20px;margin:18px 0 0">أمثلة</h2>
   <ul class="exlist">${w.ex.map((e,k) => `<li><div class="exen en">${deEsc(e.de)}</div><div class="exar">${deEsc(e.ar)}</div>
-    <button class="btn ghost small play" onclick="playDe('${level}','${w.slug}','ex${k+1}','${q(e.de)}',this)">🔊 اسمع الجملة</button></li>`).join('')}</ul>
+    <button class="btn ghost small play" data-clip="ex${k+1}">🔊 اسمع الجملة</button></li>`).join('')}</ul>
   <div class="nav2">
     ${i>0?`<a href="german-word.html?level=${level}&w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${deTitle(words[i-1])}</div></a>`:'<span></span>'}
     ${i<words.length-1?`<a href="german-word.html?level=${level}&w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${deTitle(words[i+1])}</div></a>`:'<span></span>'}
   </div>`;
+  const tracks = {word:(w.art?w.art+' ':'')+w.w, informal:w.inf, ...Object.fromEntries(w.ex.map((e,k)=>['ex'+(k+1),e.de]))};
+  host.querySelectorAll('[data-clip]').forEach(b=>b.addEventListener('click',()=>playDe(level,w.slug,b.dataset.clip,tracks[b.dataset.clip],b)));
 }
+const DE_NO_PLURAL = new Set(['abendessen','arabisch','deutsch','englisch','essen','fleisch','fussball','gemuese','internet','milch','mittagsessen','mittagessen','musik','obst','regen','reis','wasser','wetter','zucker']);
+function hasPlural(w){ return Boolean(w.pl) && !DE_NO_PLURAL.has(w.slug); }
 function pluralForm(w){
   const p = w.pl;
   if(!p || p==='-') return w.w;
