@@ -111,7 +111,7 @@ function saveQuiz(){
 }
 
 /* ---------- data ---------- */
-const LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:true}, b1:{label:'B1', live:true}, b2:{label:'B2', live:false}, c1:{label:'C1', live:false}};
+const LEVELS = {a1:{label:'A1', live:true}, a2:{label:'A2', live:true}, b1:{label:'B1', live:true}, b2:{label:'B2', live:true}, c1:{label:'C1', live:false}};
 const WORD_CACHE = {};
 let STREET = null, POD = null;
 function levelOf(x){ return (LEVELS[x] && LEVELS[x].live) ? x : 'a1'; }
@@ -213,21 +213,23 @@ async function initWord(){
         <div class="streetbox"><span class="muted small">نطق الشارع: </span><span class="street-en">${w.street}</span></div>
       </div>
       <div class="pron">
-        <button onclick="playClip('${level}','${w.slug}','us','${w.w.replace(/'/g,"\\'")}',this)"><span>🔊</span> نطق عادي <span class="tag">US</span></button>
-        <button onclick="playClip('${level}','${w.slug}','street','${w.w.replace(/'/g,"\\'")}',this)"><span>🗣️</span> نطق الشارع <span class="tag">casual</span></button>
+        <button data-clip="us"><span>🔊</span> نطق عادي <span class="tag">US</span></button>
+        <button data-clip="street"><span>🗣️</span> نطق الشارع <span class="tag">casual</span></button>
         <button class="fav ${favs.includes(w.slug)?'on':''}" id="favbtn">${favs.includes(w.slug)?'★ محفوظة':'☆ احفظ'}</button>
       </div>
     </div>
     <div class="meaning">${w.ar}</div>
-    <div class="chips">${(w.tags||[]).map(t => `<a class="chip" href="words.html?topic=${t}">${TOPICS[t]||t}</a>`).join('')}<span class="chip">${POS[w.pos]||w.pos}</span></div>
+    <div class="chips">${(w.tags||[]).map(t => `<a class="chip" href="words.html?level=${level}&topic=${t}">${TOPICS[t]||t}</a>`).join('')}<span class="chip">${POS[w.pos]||w.pos}</span></div>
   </div>
   <h2 style="font-size:20px;margin:18px 0 0">أمثلة</h2>
   <ul class="exlist">${(w.ex||[]).map((e,k) => `<li><div class="exen en">${e.en}</div><div class="exar">${e.ar}</div>
-    <button class="btn ghost small play" onclick="playClip('${level}','${w.slug}','ex${k+1}','${e.en.replace(/'/g,"\\'")}',this)">🔊 اسمع الجملة</button></li>`).join('')}</ul>
+    <button class="btn ghost small play" data-clip="ex${k+1}">🔊 اسمع الجملة</button></li>`).join('')}</ul>
   <div class="nav2">
     ${i>0?`<a href="word.html?level=${level}&w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${words[i-1].w}</div></a>`:'<span></span>'}
     ${i<words.length-1?`<a href="word.html?level=${level}&w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${words[i+1].w}</div></a>`:'<span></span>'}
   </div>`;
+  const tracks={us:w.w,street:w.w,...Object.fromEntries((w.ex||[]).map((x,i)=>['ex'+(i+1),x.en]))};
+  host.querySelectorAll('[data-clip]').forEach(b=>b.addEventListener('click',()=>playClip(level,w.slug,b.dataset.clip,tracks[b.dataset.clip],b)));
   const fb = $('#favbtn');
   if(fb) fb.onclick = () => {
     const cur = LS.get('k_favs', []);

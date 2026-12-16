@@ -25,7 +25,9 @@ async function pool({lang,scope}){
   let out = lists.flatMap((ws,i) => ws.map(w => ({...w, level:levels[i], lang})));
   if(scope==='studied'){
     const s=seenSet(lang);
-    out=out.filter(w => s.has(w.level+'/'+w.slug)||(lang==='en'&&s.has(w.slug)));
+    const occurrences=new Map();
+    if(lang==='en') out.forEach(w=>occurrences.set(w.slug,(occurrences.get(w.slug)||0)+1));
+    out=out.filter(w => s.has(w.level+'/'+w.slug)||(lang==='en'&&occurrences.get(w.slug)===1&&s.has(w.slug)));
   }
   return out;
 }
