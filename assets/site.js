@@ -5,9 +5,9 @@
   const P = LANG ? LANG + '/' : '';
   const NAV = {
     en: [['index.html','الرئيسية'],['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],
-         ['shadow.html','الترديد'],['youtube.html','يوتيوب'],['street.html','الشارع'],['podcast.html','البودكاست'],['tests.html','الاختبارات']],
+         ['shadow.html','الترديد'],['videos.html','فيديوهات'],['street.html','الشارع'],['podcast.html','البودكاست'],['tests.html','الاختبارات']],
     de: [['index.html','الرئيسية'],['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],
-         ['shadow.html','الترديد'],['youtube.html','يوتيوب'],['tests.html','الاختبارات']]
+         ['shadow.html','الترديد'],['videos.html','فيديوهات'],['tests.html','الاختبارات']]
   };
   const DEV = {
     en: 'قسم الإنجليزي: A1 لحد C1 (4,713 كلمة) — كلمات، مواضيع، ألعاب، ترديد، شارع، بودكاست.',

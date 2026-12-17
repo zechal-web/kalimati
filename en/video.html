@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جلسة ترديد | أكسنت</title>
+<meta name="description" content="جلسة ترديد على مقطع يوتيوب جملة جملة.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>أ</text></svg>">
+<script>window.SITE_LANG="en";window.SITE_PREFIX="en/";</script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+  <section class="section" id="vsession">
+    <div class="vtop"><a id="vback" href="#" class="vback">←</a><div><div class="vstitle" id="vtitle"></div><div class="muted small" id="vch"></div></div></div>
+    <div class="vplayer"><div id="vframe"></div></div>
+    <div class="vbar"><span class="en" id="vpos">١ / ١</span><div class="vprog"><i id="vprog"></i></div></div>
+    <div class="card vcard2">
+      <div class="vtext" id="vtext"></div>
+      <div class="muted small" id="vhint"></div>
+      <div class="vbtns">
+        <button class="btn ghost small" id="vprev" aria-label="السابق">‹</button>
+        <button class="btn ghost small" id="vplay">🔊 اسمع المقطع</button>
+        <button class="btn primary vmicbtn" id="vmic">🎤 سجّل</button>
+        <button class="btn ghost small" id="vnext" aria-label="التالي">›</button>
+      </div>
+      <div class="chips" id="vspeed" style="margin-top:10px">
+        <button class="chip" data-r="0.75">0.75×</button><button class="chip on" data-r="1">1×</button><button class="chip" data-r="1.25">1.25×</button>
+      </div>
+      <div class="vcompare" id="vcompare" hidden>
+        <button class="btn ghost small" id="vorig">🔊 الأصل</button>
+        <button class="btn ghost small" id="vmine">🎤 صوتك</button>
+      </div>
+      <button class="btn primary" id="vdone" style="width:100%;margin-top:12px">تمام، الجملة اللي بعدها</button>
+      <button class="btn ghost small" id="vshowtr" style="width:100%;margin-top:8px">الصق نص الفيديو (اختياري)</button>
+      <div id="vpastebox" hidden style="margin-top:10px">
+        <textarea id="vtr" rows="6" placeholder="الصق نص الفيديو هنا — كل جملة في سطر، أو ملف SRT كامل" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit"></textarea>
+        <button class="btn primary small" id="vsavetr" style="margin-top:8px">قسّم لجمل</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="ftr"></div>
+<script src="data/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/videos.js"></script>
+</body>
+</html>
