@@ -288,6 +288,17 @@ async function initVideo(){
           }
         }
       }catch(e){}
+      if(tries === 12 && !VID.ready){
+        /* the embed refused to initialise (some networks get a bot check): drop to the
+           plain embed so the clip still plays, and say so */
+        clearInterval(boot);
+        const box = document.querySelector('.vplayer');
+        if(box && !VID.ready){
+          box.innerHTML = '<iframe src="https://www.youtube.com/embed/' + id + '?rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+          const hint = document.querySelector('#vhint');
+          if(hint) hint.textContent = 'المشغل التفاعلي مش جاهز على الشبكة دي — الفيديو شغال بمشغل يوتيوب العادي. الترديد والتسجيل شغالين عادي.';
+        }
+      }
       if(tries > 40) clearInterval(boot);
     }, 500);
     clearInterval(VID.timer);
