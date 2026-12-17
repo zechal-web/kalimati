@@ -265,6 +265,10 @@ async function initVideo(){
             vPaint();
           }
           try{ VID.player.setPlaybackRate(VID.speed); }catch(e){}
+          try{
+            const f = document.querySelector('.vplayer iframe');
+            if(f){ f.style.width = '100%'; f.style.height = '100%'; f.style.position = 'absolute'; f.style.inset = '0'; }
+          }catch(e){}
         },
         onStateChange: e => {
           if(e.data === 1) VID.playing = true;
