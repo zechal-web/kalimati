@@ -116,9 +116,18 @@ function vParseSentences(text, duration){
     out = raw.split(/\n+/).map(s => s.trim()).filter(Boolean).map(s => ({text: s, start: null, end: null}));
   }
   if(!out.length) return [];
-  if(out[0].start == null && duration){
-    const per = duration / out.length;
-    out = out.map((s, i) => ({text: s.text, start: i * per, end: (i + 1) * per}));
+  if(out[0].start == null){
+    /* plain text: place each sentence by its own length, about 2.4 words a second
+       with a short pause between sentences — close enough to shadow, and exact when
+       an SRT with real timings is pasted instead */
+    let t = 0;
+    out = out.map(s => {
+      const words = s.text.split(/\s+/).filter(Boolean).length;
+      const len = Math.max(1.2, words / 2.4 + 0.35);
+      const seg = {text: s.text, start: Math.round(t * 10) / 10, end: Math.round((t + len) * 10) / 10};
+      t += len;
+      return seg;
+    });
   }
   return out;
 }
@@ -165,36 +174,42 @@ function vRecStop(){
     try{ r.stop(); }catch(e){ res(); }
   });
 }
-function vApiReady(){
-  if(window.YT && window.YT.Player) return Promise.resolve();
-  return new Promise(res => {
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { if(typeof prev === 'function') try{ prev(); }catch(e){} res(); };
-    if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){
-      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
-    }
-  });
+/* the official embed takes start and end in the URL, so one sentence is one embed
+   load: it begins at the sentence and stops at its end, with no JS API to depend on */
+function vEmbedSrc(start, end){
+  const a = Math.max(0, Math.floor(start || 0));
+  const b = Math.ceil(end || 0);
+  return 'https://www.youtube.com/embed/' + VID.clip.id + '?start=' + a + '&end=' + b +
+         '&rel=0&playsinline=1&modestbranding=1&autoplay=1';
+}
+function vMount(src, autoplay){
+  const box = document.querySelector('.vplayer'); if(!box) return;
+  box.innerHTML = '<iframe src="' + src + '" title="' + (VID.clip ? VID.clip.title.replace(/"/g,'') : '') +
+    '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
 }
 function vPaint(){
   const s = VID.sentences[VID.idx];
   const total = VID.sentences.length;
   $('#vpos').textContent = vNum(VID.idx + 1) + ' / ' + vNum(total);
   $('#vprog').style.width = ((VID.idx + 1) / total * 100) + '%';
-  $('#vtext').textContent = s ? (s.text || ('المقطع ' + vNum(VID.idx + 1))) : '';
+  const text = $('#vtext');
+  text.textContent = s ? (s.text || ('المقطع ' + vNum(VID.idx + 1) + ' من الفيديو')) : '';
   const hint = $('#vhint');
-  if(hint) hint.textContent = s && s.text ? 'اسمع المقطع، وبعدين كرره بصوتك' : 'مفيش نص للفيديو ده — تقدر تلصق النص وتقسّمه جمل';
+  if(hint) hint.textContent = (s && s.text)
+    ? 'اسمع المقطع (من ' + vTime(s.start) + ' لـ ' + vTime(s.end) + ')، وبعدين كرره بصوتك'
+    : 'مفيش نص للفيديو ده — الصق النص وهو هيقسمه جمل. دلوقتي بنقسم الفيديو مقاطع ' + vNum(8) + ' ثواني.';
   const k = VID.clip.id + '#' + VID.idx;
-  const isDone = vDoneSet().has(k);
-  const ok = $('#vdone'); if(ok){ ok.textContent = isDone ? '✓ خلصت' : 'تمام، الجملة اللي بعدها'; ok.classList.toggle('on', isDone); }
+  const ok = $('#vdone');
+  if(ok){ ok.textContent = vDoneSet().has(k) ? '✓ خلصت — الجملة اللي بعدها' : 'تمام، الجملة اللي بعدها'; }
   const cmp = $('#vcompare'); if(cmp) cmp.hidden = !VID.recUrl;
+  const lbl = $('#vseg'); if(lbl) lbl.textContent = s ? (vTime(s.start) + ' → ' + vTime(s.end)) : '';
 }
 async function initVideo(){
   const host = $('#vsession'); if(!host) return;
   VID.lang = window.SITE_LANG === 'de' ? 'de' : 'en';
   VID.data = await (await fetch('data/videos.json')).json();
   const id = new URLSearchParams(location.search).get('id') || '';
-  const all = vAll();
-  VID.clip = all.find(c => c.id === id) || null;
+  VID.clip = vAll().find(c => c.id === id) || null;
   if(!VID.clip){
     host.innerHTML = '<div class="card"><p class="muted">الفيديو مش موجود. <a href="' + (window.SITE_PREFIX||'') + 'videos.html">ارجع للفيديوهات</a></p></div>';
     return;
@@ -204,7 +219,6 @@ async function initVideo(){
   $('#vch').textContent = VID.clip.ch + ' · ' + VID.clip.level;
   $('#vback').href = (window.SITE_PREFIX || '') + 'videos.html';
 
-  /* sentences work before the player is ready: transcript first, else timed chunks */
   const saved = vGet(vTranscriptKey(id), '') || '';
   const est = 600;
   VID.sentences = vParseSentences(saved, est);
@@ -212,8 +226,8 @@ async function initVideo(){
   VID.idx = Math.min(Number(new URLSearchParams(location.search).get('i') || 0) || 0, VID.sentences.length - 1);
   if(!saved) $('#vpastebox').hidden = false;
   vPaint();
+  vMount('https://www.youtube.com/embed/' + id + '?rel=0&playsinline=1&modestbranding=1', false);
 
-  /* handlers */
   $('#vplay').onclick = () => vPlaySegment();
   $('#vprev').onclick = () => { if(VID.idx > 0){ VID.idx--; vPaint(); vPlaySegment(); } };
   $('#vnext').onclick = () => { if(VID.idx < VID.sentences.length - 1){ VID.idx++; vPaint(); vPlaySegment(); } };
@@ -223,24 +237,18 @@ async function initVideo(){
     if(!d.includes(k)){ d.push(k); vSet('done', d); vAddXp(10); }
     if(VID.idx < VID.sentences.length - 1){ VID.idx++; vPaint(); vPlaySegment(); } else { vPaint(); }
   };
-  $$('#vspeed .chip').forEach(b => b.onclick = () => {
-    VID.speed = Number(b.dataset.r);
-    $$('#vspeed .chip').forEach(x => x.classList.toggle('on', x === b));
-    if(VID.ready) try{ VID.player.setPlaybackRate(VID.speed); }catch(e){}
-  });
   const mic = $('#vmic');
   mic.onclick = async () => {
-    if(VID.rec){ await vRecStop(); mic.classList.remove('rec'); mic.textContent = '🎤 سجّل'; vPaint(); return; }
+    if(VID.rec){ await vRecStop(); mic.classList.remove('rec'); $('#vmiclabel').textContent = 'سجّل'; vPaint(); return; }
     const ok = await vMic();
     if(!ok){ $('#vhint').textContent = 'الميكروفون مش متاح. اسمح للموقع يستخدمه من إعدادات المتصفح.'; return; }
-    vRecStart(); mic.classList.add('rec'); mic.textContent = '⏹ وقف التسجيل';
+    vRecStart(); mic.classList.add('rec'); $('#vmiclabel').textContent = 'وقف التسجيل';
   };
   $('#vorig').onclick = () => vPlaySegment();
   $('#vmine').onclick = () => { if(VID.recUrl){ try{ stopClip(); }catch(e){} vEnsureMine().currentTime = 0; vEnsureMine().play(); } };
   $('#vsavetr').onclick = () => {
     const txt = $('#vtr').value || '';
-    const dur = (VID.ready && VID.player.getDuration) ? (VID.player.getDuration() || est) : est;
-    const parsed = vParseSentences(txt, dur);
+    const parsed = vParseSentences(txt, est);
     if(!parsed.length){ $('#vhint').textContent = 'النص فاضي.'; return; }
     vSet(vTranscriptKey(VID.clip.id), txt);
     VID.sentences = parsed; VID.idx = 0;
@@ -248,80 +256,10 @@ async function initVideo(){
     vPaint();
   };
   $('#vshowtr').onclick = () => { const b = $('#vpastebox'); b.hidden = !b.hidden; if(!b.hidden && saved) $('#vtr').value = saved; };
-
-  /* the player loads in the background; when it is ready the chunk timings get exact */
-  try{
-    await vApiReady();
-    VID.player = new YT.Player('vframe', {
-      videoId: id,
-      playerVars: {rel:0, playsinline:1, modestbranding:1, origin: location.origin},
-      events: {
-        onReady: () => {
-          VID.ready = true;
-          const dur = VID.player.getDuration() || 0;
-          if(!saved && dur){
-            VID.sentences = vChunks(dur, 8);
-            VID.idx = Math.min(VID.idx, VID.sentences.length - 1);
-            vPaint();
-          }
-          try{ VID.player.setPlaybackRate(VID.speed); }catch(e){}
-          try{
-            const f = document.querySelector('.vplayer iframe');
-            if(f){ f.style.width = '100%'; f.style.height = '100%'; f.style.position = 'absolute'; f.style.inset = '0'; }
-          }catch(e){}
-        },
-        onStateChange: e => {
-          if(e.data === 1) VID.playing = true;
-          if(e.data === 2 || e.data === 0) VID.playing = false;
-        }
-      }
-    });
-    /* some browsers never deliver the API's ready event to the parent page,
-       so also treat the player as usable once it reports a real duration */
-    let tries = 0;
-    const boot = setInterval(() => {
-      tries++;
-      try{
-        const d = VID.player && VID.player.getDuration ? VID.player.getDuration() : 0;
-        if(d > 0){
-          clearInterval(boot);
-          if(!VID.ready){
-            VID.ready = true;
-            if(!saved){ VID.sentences = vChunks(d, 8); VID.idx = Math.min(VID.idx, VID.sentences.length - 1); vPaint(); }
-            try{ VID.player.setPlaybackRate(VID.speed); }catch(e){}
-          }
-        }
-      }catch(e){}
-      if(tries === 12 && !VID.ready){
-        /* the embed refused to initialise (some networks get a bot check): drop to the
-           plain embed so the clip still plays, and say so */
-        clearInterval(boot);
-        const box = document.querySelector('.vplayer');
-        if(box && !VID.ready){
-          box.innerHTML = '<iframe src="https://www.youtube.com/embed/' + id + '?rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
-          const hint = document.querySelector('#vhint');
-          if(hint) hint.textContent = 'المشغل التفاعلي مش جاهز على الشبكة دي — الفيديو شغال بمشغل يوتيوب العادي. الترديد والتسجيل شغالين عادي.';
-        }
-      }
-      if(tries > 40) clearInterval(boot);
-    }, 500);
-    clearInterval(VID.timer);
-    VID.timer = setInterval(() => {
-      if(!VID.ready || !VID.playing) return;
-      const sg = VID.sentences[VID.idx]; if(!sg) return;
-      try{ if(VID.player.getCurrentTime() >= sg.end - 0.05){ VID.player.pauseVideo(); VID.playing = false; } }catch(e){}
-    }, 200);
-  }catch(e){
-    $('#vhint').textContent = 'المشغل مش حمل. تقدر تسجل وتقارن، بس الفيديو نفسه مش شغال دلوقتي.';
-  }
+  $('#vwhole').onclick = () => vMount('https://www.youtube.com/embed/' + id + '?rel=0&playsinline=1&modestbranding=1', false);
 }
 function vPlaySegment(){
-  const s = VID.sentences[VID.idx]; if(!s || !VID.ready) return;
-  try{
-    VID.player.seekTo(s.start, true);
-    VID.player.setPlaybackRate(VID.speed);
-    VID.player.playVideo();
-    VID.playing = true;
-  }catch(e){}
+  const s = VID.sentences[VID.idx]; if(!s) return;
+  vMount(vEmbedSrc(s.start, s.end), true);
 }
 document.addEventListener('DOMContentLoaded', () => { initVideos(); initVideo(); });

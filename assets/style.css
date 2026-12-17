@@ -399,3 +399,9 @@ body.podbar-on main{padding-bottom:96px}
 .vmicbtn.rec{background:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
 .vcompare{display:flex;gap:8px;margin-top:10px}
 .vcompare .btn{flex:1}
+
+.vseg{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vmicbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.vmicbtn svg{flex:0 0 auto}
+.vrow2{display:flex;gap:8px;margin-top:8px}
+.vrow2 .btn{flex:1}
