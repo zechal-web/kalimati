@@ -273,3 +273,45 @@ footer.site .fl a:hover{color:var(--em)}
 [data-theme="dark"] .art-der{background:#1e3a8a;color:#bfdbfe}
 [data-theme="dark"] .art-die{background:#881337;color:#fecdd3}
 [data-theme="dark"] .art-das{background:#14532d;color:#bbf7d0}
+
+/* ---------- podcast player bar ---------- */
+.podbar{position:fixed;inset-inline:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -12px 34px -22px rgba(12,26,22,.5);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.podbar-in{display:flex;align-items:center;gap:10px}
+.podbar-btn{width:46px;height:46px;flex:0 0 46px;border-radius:14px;border:0;background:var(--em);color:#fff;font-size:15px;font-weight:800;display:grid;place-items:center;cursor:pointer}
+.podbar-mid{flex:1;min-width:0}
+.podbar-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podbar-prog{height:5px;border-radius:99px;background:var(--sand);overflow:hidden;margin-top:6px}
+.podbar-prog i{display:block;height:100%;width:0;background:var(--em);transition:width .18s linear}
+.podbar-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.podbar-x{border:0;background:transparent;color:var(--muted);font-size:15px;padding:8px 4px;cursor:pointer}
+body.podbar-on main{padding-bottom:96px}
+.ep.live{border-color:var(--em);box-shadow:var(--sh2)}
+.btn.on{box-shadow:0 0 0 3px var(--em-soft)}
+
+/* ---------- shadowing ---------- */
+.q{font-weight:800;font-size:15px;margin:16px 0 8px}
+.q:first-child{margin-top:0}
+.shmicrow{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:14px;font-weight:700;cursor:pointer}
+.shmicrow input{width:20px;height:20px;accent-color:var(--em)}
+.shcard{padding:18px}
+.sh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.sh-word{font-weight:800;color:var(--em)}
+.sh-prog{height:6px;border-radius:99px;background:var(--sand);overflow:hidden;margin:10px 0 18px}
+.sh-prog i{display:block;height:100%;width:0;background:var(--em);transition:width .25s}
+.sh-en{font-size:26px;font-weight:800;line-height:1.35}
+.sh-ar{font-size:17px;font-weight:700;color:var(--ink2);margin-top:8px}
+.sh-state{margin-top:16px;font-size:14px;font-weight:700;color:var(--gold);min-height:20px}
+.sh-gap{position:relative;height:8px;border-radius:99px;background:var(--sand);overflow:hidden;margin-top:12px}
+.sh-gap i{display:block;height:100%;width:0;background:var(--gold)}
+.sh-gapnum{position:absolute;inset-inline-end:8px;top:-20px;font-size:12px;color:var(--muted)}
+.sh-btns{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+.sh-btns .btn{flex:1}
+.sh-btns .btn.primary{flex:1.6}
+.sh-compare{display:flex;gap:10px;margin-top:12px}
+.sh-compare .btn{flex:1}
+
+/* ---------- youtube ---------- */
+.ytwrap{position:relative;width:100%;aspect-ratio:16/9;margin:14px 0;border-radius:var(--radius-sm);overflow:hidden;background:#000;box-shadow:var(--sh2)}
+.ytwrap iframe,.ytwrap > div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytmarks{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
+.ytmarks b{color:var(--ink)}

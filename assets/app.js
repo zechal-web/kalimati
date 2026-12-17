@@ -25,9 +25,22 @@ function pickVoice(lang){
   const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
   return vs.find(v => v.lang === lang) || vs.find(v => v.lang && v.lang.startsWith(lang.slice(0,2))) || null;
 }
+/* ONE audio element for every clip on the page. A new clip reuses it, so two
+   recordings can never play on top of each other, however fast the taps come. */
+let CLIP_AUDIO = null, CLIP_TOKEN = 0;
+function clipEl(){
+  if(!CLIP_AUDIO){ CLIP_AUDIO = new Audio(); CLIP_AUDIO.preload = 'auto'; }
+  return CLIP_AUDIO;
+}
+function stopClip(){
+  CLIP_TOKEN++;
+  if(CLIP_AUDIO){ try{ CLIP_AUDIO.pause(); }catch(e){} }
+  if(typeof POD_AUDIO !== 'undefined' && POD_AUDIO && !POD_AUDIO.paused){ try{ POD_AUDIO.pause(); }catch(e){} }
+}
 function speak(text, opts={}){
   if(!('speechSynthesis' in window)) return false;
   try{
+    stopClip();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = opts.lang || 'en-US';
@@ -43,25 +56,28 @@ function speak(text, opts={}){
 function playClip(level, slug, mode, text, btn){
   /* street phrases only ship a US clip, so the casual button reuses it */
   const modes = (level === 'street' && mode === 'street') ? ['street','us'] : [mode];
+  stopClip();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const token = ++CLIP_TOKEN;
+  const a = clipEl();
   let fell = false, i = 0;
   const reset = () => { if(btn) btn.classList.remove('playing'); };
   const fallback = () => {
-    if(fell) return;
+    if(fell || token !== CLIP_TOKEN) return;
     fell = true; reset();
     speak(text, {rate: mode === 'street' ? 0.82 : 0.95});
   };
   const attempt = () => {
+    if(token !== CLIP_TOKEN) return;
     if(i >= modes.length){ fallback(); return; }
     const url = `audio/${level}/${slug}-${modes[i++]}.mp3`;
-    let handled = false;
-    const next = () => { if(handled) return; handled = true; attempt(); };
+    a.onended = () => { if(token === CLIP_TOKEN) reset(); };
+    a.onerror = () => { if(token === CLIP_TOKEN) attempt(); };
     try{
-      const a = new Audio(url);
-      a.addEventListener('ended', reset);
-      a.addEventListener('error', next);
+      a.src = url;
       const p = a.play();
-      if(p && p.catch) p.catch(next);
-    }catch(e){ next(); }
+      if(p && p.catch) p.catch(() => { if(token === CLIP_TOKEN) attempt(); });
+    }catch(e){ attempt(); }
   };
   if(btn) btn.classList.add('playing');
   attempt();
@@ -261,47 +277,111 @@ async function initStreet(){
 }
 
 /* ---------- podcast ---------- */
+/* one player for the whole page: tapping an episode stops whatever was playing,
+   tapping again pauses, and the button always shows the real state */
+let POD_AUDIO = null, podCur = null, podTTS = false;
+function podEl(){
+  if(POD_AUDIO) return POD_AUDIO;
+  POD_AUDIO = new Audio();
+  POD_AUDIO.preload = 'auto';
+  ['timeupdate','play','pause','ended','loadedmetadata','durationchange'].forEach(ev => POD_AUDIO.addEventListener(ev, podPaint));
+  POD_AUDIO.addEventListener('error', () => { const ep = POD && POD.find(e => e.id === podCur); if(ep && !podTTS) speakEpisode(ep); });
+  return POD_AUDIO;
+}
+function fmtTime(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
 async function initPod(){
   const host = $('#pod'); if(!host) return;
   POD = await loadPod();
-  host.innerHTML = POD.map(e => `<div class="card ep">
+  host.innerHTML = POD.map(e => `<div class="card ep" data-card="${e.id}">
     <div class="head">
       <div class="num en">${e.id.replace('ep','')}</div>
       <div style="flex:1"><div style="font-weight:800;font-size:18px">${e.title}</div><div class="muted small">${e.titleAr} · ${e.level}</div></div>
-      <button class="btn primary small" onclick="playEpisode('${e.id}',this)">▶ اسمع</button>
+      <button class="btn primary small" data-ep="${e.id}">▶ اسمع</button>
       <button class="btn ghost small" onclick="toggleTranscript('${e.id}')">النص</button>
     </div>
     <p class="muted small" style="margin:6px 0 0">${e.summary}</p>
     <div class="transcript" id="tr-${e.id}">${e.lines.map(l => `<p><span class="en" style="font-weight:600">${l.en}</span><span class="ar">${l.ar}</span></p>`).join('')}</div>
   </div>`).join('');
+  $$('#pod [data-ep]').forEach(b => b.onclick = () => toggleEpisode(b.dataset.ep));
+  podEl(); podPaint();
 }
 function toggleTranscript(id){ $('#tr-'+id).classList.toggle('open'); }
-let podStop = false;
-function playEpisode(id, btn){
+function podPlaying(){ return !!(POD_AUDIO && !POD_AUDIO.paused && !podTTS); }
+function toggleEpisode(id){
   const ep = POD.find(e => e.id === id); if(!ep) return;
-  podStop = true;
-  try{ speechSynthesis.cancel(); }catch(e){}
-  try{
-    const a = new Audio(`audio/podcast/${id}.mp3`);
-    a.play().then(() => {}).catch(() => speakEpisode(ep, btn));
-  }catch(e){ speakEpisode(ep, btn); }
-  $('#tr-'+id).classList.add('open');
+  if(podCur === id){
+    if(podTTS){ stopEpisode(); return; }
+    const a = podEl();
+    if(a.paused){ const p = a.play(); if(p && p.catch) p.catch(() => speakEpisode(ep)); }
+    else a.pause();
+    podPaint(); return;
+  }
+  playEpisode(id);
 }
-function speakEpisode(ep, btn){
-  podStop = false;
-  const old = btn.textContent; btn.textContent = '⏹ وقف';
-  btn.onclick = () => { podStop = true; speechSynthesis.cancel(); btn.textContent = old; btn.onclick = () => playEpisode(ep.id, btn); };
+function playEpisode(id){
+  const ep = POD.find(e => e.id === id); if(!ep) return;
+  stopClip();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if(POD_AUDIO){ try{ POD_AUDIO.pause(); }catch(e){} }
+  podTTS = false; podCur = id;
+  const a = podEl();
+  a.src = `audio/podcast/${id}.mp3`;
+  try{ a.currentTime = 0; }catch(e){}
+  const p = a.play();
+  if(p && p.catch) p.catch(() => speakEpisode(ep));
+  const tr = $('#tr-'+id); if(tr) tr.classList.add('open');
+  podPaint();
+}
+function stopEpisode(){
+  if(POD_AUDIO){ try{ POD_AUDIO.pause(); }catch(e){} }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  podTTS = false; podCur = null;
+  podPaint();
+}
+/* the recording is missing or refused: read the lines with the browser voice, one at a time */
+function speakEpisode(ep){
+  if(POD_AUDIO){ try{ POD_AUDIO.pause(); }catch(e){} }
+  podCur = ep.id; podTTS = true;
   let i = 0;
-  const next = () => {
-    if(podStop || i >= ep.lines.length){ btn.textContent = old; btn.onclick = () => playEpisode(ep.id, btn); return; }
+  const step = () => {
+    if(!podTTS || podCur !== ep.id) return;
+    if(i >= ep.lines.length){ podTTS = false; podPaint(); return; }
     const u = new SpeechSynthesisUtterance(ep.lines[i].en);
     u.lang = 'en-US'; u.rate = 0.9;
     const v = pickVoice('en-US'); if(v) u.voice = v;
-    u.onend = () => { i++; setTimeout(next, 350); };
+    u.onend = () => { i++; if(podTTS) setTimeout(step, 350); };
     speechSynthesis.speak(u);
   };
-  next();
+  step(); podPaint();
 }
+function podPaint(){
+  const a = POD_AUDIO, cur = podCur, playing = podPlaying();
+  $$('#pod [data-ep]').forEach(b => {
+    const id = b.dataset.ep, live = id === cur;
+    const on = live && (playing || podTTS || (a && !a.paused));
+    b.textContent = live ? (on ? '⏸ وقف' : '▶ كمّل') : '▶ اسمع';
+    b.classList.toggle('on', on);
+    const card = b.closest('.ep'); if(card) card.classList.toggle('live', live);
+  });
+  const bar = $('#podbar');
+  const ep = POD && POD.find(e => e.id === cur);
+  document.body.classList.toggle('podbar-on', !!ep);
+  if(!bar) return;
+  bar.hidden = !ep;
+  if(!ep) return;
+  const title = $('#podbar-title'); if(title) title.textContent = ep.title;
+  const dur = (a && isFinite(a.duration)) ? a.duration : 0;
+  const pos = (a && !podTTS) ? a.currentTime : 0;
+  const time = $('#podbar-time'); if(time) time.textContent = fmtTime(pos) + ' / ' + (dur ? fmtTime(dur) : '0:00');
+  const fill = $('#podbar-fill'); if(fill) fill.style.width = (dur ? Math.min(100, pos / dur * 100) : 0) + '%';
+  const btn = $('#podbar-play'); if(btn) btn.textContent = (podTTS || (a && !a.paused)) ? '⏸' : '▶';
+}
+function podBarToggle(){
+  if(!podCur) return;
+  const ep = POD.find(e => e.id === podCur);
+  toggleEpisode(ep.id);
+}
+window.addEventListener('pagehide', () => { stopClip(); if(POD_AUDIO){ try{ POD_AUDIO.pause(); }catch(e){} } try{ speechSynthesis.cancel(); }catch(e){} });
 
 /* ---------- boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {

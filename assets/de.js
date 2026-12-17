@@ -10,17 +10,25 @@ async function loadDe(level){
 const DE_POS = {noun:'اسم', verb:'فعل', adj:'صفة', adv:'ظرف', prep:'حرف جر', pron:'ضمير', conj:'أداة ربط', det:'أداة تحديد', num:'عدد', modal:'فعل مساعد', interj:'تعجب', phr:'عبارة'};
 function deEsc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function deTitle(w){ return (w.art ? `<span class="art art-${w.art}">${w.art}</span> ` : '') + deEsc(w.w); }
-/* plays audio/de-<level>/<slug>-<kind>.mp3 (kind: word, informal, ex1, ex2) and falls back to German speech */
+/* plays audio/de-<level>/<slug>-<kind>.mp3 (kind: word, informal, ex1, ex2), one shared
+   element so taps never stack, and falls back to German speech if the file is missing */
 function playDe(level, slug, kind, text, btn){
-  let fell = false, done = false;
+  stopClip();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const token = ++CLIP_TOKEN;
+  const a = clipEl();
+  let fell = false;
   const reset = () => { if(btn) btn.classList.remove('playing'); };
-  const fallback = () => { if(fell) return; fell = true; reset(); speak(text, {lang:'de-DE', rate: kind==='informal' ? 0.9 : 0.85}); };
-  if(btn) btn.classList.add('playing');
+  const fallback = () => {
+    if(fell || token !== CLIP_TOKEN) return;
+    fell = true; reset();
+    speak(text, {lang:'de-DE', rate: kind === 'informal' ? 0.9 : 0.85});
+  };
+  a.onended = () => { if(token === CLIP_TOKEN) reset(); };
+  a.onerror = () => { if(token === CLIP_TOKEN) fallback(); };
   try{
-    const a = new Audio(`audio/de-${level}/${slug}-${kind}.mp3`);
-    a.addEventListener('ended', reset);
-    a.addEventListener('error', fallback);
-    const p = a.play(); if(p && p.catch) p.catch(fallback);
+    a.src = `audio/de-${level}/${slug}-${kind}.mp3`;
+    const p = a.play(); if(p && p.catch) p.catch(() => { if(token === CLIP_TOKEN) fallback(); });
   }catch(e){ fallback(); }
 }
 async function initDeList(){
