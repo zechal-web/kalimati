@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البودكاست | أكسنت</title>
+<meta name="description" content="بودكاست تعلم إنجليزي من A1 لـ C1: حوارات قصيرة بالنص الإنجليزي والترجمة والصوت.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>أ</text></svg>">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+  <section class="section">
+    <span class="eyebrow">Listen &amp; read</span><h2>البودكاست</h2>
+    <p class="sub">حوارات قصيرة بسيطة. اضغط «اسمع» يقرا الحلقة بالإنجليزي، و«النص» تشوف كل جملة وترجمتها.</p>
+    <div class="chips">
+      <button class="chip on">A1 · 6 حلقات</button>
+      <button class="chip" disabled style="opacity:.45">A2 قريباً</button>
+      <button class="chip" disabled style="opacity:.45">B1 قريباً</button>
+      <button class="chip" disabled style="opacity:.45">B2 قريباً</button>
+      <button class="chip" disabled style="opacity:.45">C1 قريباً</button>
+    </div>
+    <div class="grid" id="pod" style="gap:14px;margin-top:16px"></div>
+  </section>
+</main>
+<div class="podbar" id="podbar" hidden>
+  <div class="wrap podbar-in">
+    <button class="podbar-btn" id="podbar-play" onclick="podBarToggle()" aria-label="تشغيل أو إيقاف">⏸</button>
+    <div class="podbar-mid">
+      <div class="podbar-title" id="podbar-title"></div>
+      <div class="podbar-prog"><i id="podbar-fill"></i></div>
+    </div>
+    <span class="podbar-time en" id="podbar-time">0:00 / 0:00</span>
+    <button class="podbar-x" id="podbar-x" onclick="stopEpisode()" aria-label="إغلاق المشغل">✕</button>
+  </div>
+</div>
+<div id="ftr"></div>
+<script>window.SITE_LANG="en";window.SITE_PREFIX="en/";</script>
+<script src="assets/site.js"></script>
+<script src="data/data.js"></script>
+<script src="assets/app.js"></script>
+<script>(function(){var y=document.getElementById('year'); if(y) y.textContent=new Date().getFullYear();})();</script>
+</body>
+</html>

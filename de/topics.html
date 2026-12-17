@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المواضيع | الألماني | أكسنت</title>
+<meta name="description" content="مواضيع كلمات الألماني A1 و A2.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>أ</text></svg>">
+<script>window.SITE_LANG="de";window.SITE_PREFIX="de/";</script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<div id="hdr"></div>
+
+<main class="wrap">
+  <section class="section">
+    <span class="eyebrow">Themen</span><h2>المواضيع</h2>
+    <div class="chips" id="toplevels"></div>
+    <p class="sub">كل موضوع فيه كلماته الألماني. اضغط على أي موضوع تشوف كلماته لوحدها.</p>
+    <div class="grid g3" id="topicgrid"></div>
+  </section>
+</main>
+<div id="ftr"></div>
+<script src="data/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/de.js"></script>
+<script>
+(async function(){
+  const qs = new URLSearchParams(location.search);
+  const level = qs.get('level') === 'a2' ? 'a2' : 'a1';
+  document.getElementById('toplevels').innerHTML = Object.keys(DE_LEVELS).map(l =>
+    `<a class="chip ${l===level?'on':''}" href="de/topics.html?level=${l}">${DE_LEVELS[l].label}</a>`).join('');
+  const words = await loadDe(level);
+  const tally = {};
+  words.forEach(x => (x.tags||[]).forEach(t => { (tally[t] = tally[t] || []).push(x.w); }));
+  const order = Object.keys(tally).sort((a,b)=>tally[b].length-tally[a].length);
+  document.getElementById('topicgrid').innerHTML = order.map(t => `<a class="card" href="de/words.html?level=${level}&topic=${t}">
+    <h3>${TOPICS[t]||t}</h3>
+    <div class="stat" style="font-size:24px">${tally[t].length}</div>
+    <p class="muted small en" style="margin:4px 0 0;direction:ltr;text-align:start">${tally[t].slice(0,5).join(' · ')}</p></a>`).join('');
+})();
+</script>
+</body>
+</html>

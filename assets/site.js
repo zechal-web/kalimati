@@ -1,0 +1,55 @@
+/* site chrome: one place that builds the header, nav, language switch and footer
+   for each language section. Pages set window.SITE_LANG ('en' | 'de') before this loads. */
+(function(){
+  const LANG = window.SITE_LANG === 'de' ? 'de' : (window.SITE_LANG === 'en' ? 'en' : '');
+  const P = LANG ? LANG + '/' : '';
+  const NAV = {
+    en: [['index.html','الرئيسية'],['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],
+         ['shadow.html','الترديد'],['youtube.html','يوتيوب'],['street.html','الشارع'],['podcast.html','البودكاست'],['tests.html','الاختبارات']],
+    de: [['index.html','الرئيسية'],['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],
+         ['shadow.html','الترديد'],['youtube.html','يوتيوب'],['tests.html','الاختبارات']]
+  };
+  const DEV = {
+    en: 'قسم الإنجليزي: A1 لحد C1 (4,713 كلمة) — كلمات، مواضيع، ألعاب، ترديد، شارع، بودكاست.',
+    de: 'قسم الألماني: A1 و A2 (654 كلمة) — أدوات، ألعاب، ترديد، واختبارات.'
+  };
+  const page = (location.pathname.split('/').pop() || 'index.html');
+  const other = LANG === 'en' ? 'de' : 'en';
+  const has = (lang, f) => (NAV[lang] || []).some(([x]) => x === f);
+  const switchTo = has(other, page) ? other + '/' + page : other + '/index.html';
+
+  function hdr(){
+    const brand = LANG ? P + 'index.html' : 'index.html';
+    const items = (NAV[LANG] || []).map(([f, label]) =>
+      `<a href="${P}${f}"${f === page ? ' class="active"' : ''}>${label}</a>`).join('') +
+      `<a href="${LANG ? '../about.html' : 'about.html'}"${page === 'about.html' ? ' class="active"' : ''}>عن الموقع</a>`;
+    const navHtml = LANG ? `<nav class="main">${items}</nav>` : '';
+    const toEn = LANG === 'en' ? P + 'index.html' : (LANG === 'de' ? switchTo : 'en/index.html');
+    const toDe = LANG === 'de' ? P + 'index.html' : (LANG === 'en' ? switchTo : 'de/index.html');
+    const sw = `<span class="langsw" role="group" aria-label="اللغة">
+      <a href="${toEn}" class="${LANG === 'en' ? 'on' : ''}">EN</a>
+      <a href="${toDe}" class="${LANG === 'de' ? 'on' : ''}">DE</a></span>`;
+    return `<div class="devbar"><div class="wrap in"><span class="dot"></span><span class="pill">قيد التطوير</span>
+      <span>${DEV[LANG] || 'أكسنت — إنجليزي وألماني بالمصري.'}</span><a href="${LANG ? '../about.html' : 'about.html'}">اعرف أكتر ←</a></div></div>
+    <header class="site"><div class="wrap bar">
+      <a class="brand" href="${brand}"><span class="logo">أ</span> أكسنت</a>
+      ${navHtml}
+      ${sw}
+      <button class="iconbtn js-theme" aria-label="الوضع الليلي">☾</button>
+    </div></header>`;
+  }
+  function ftr(){
+    const links = (NAV[LANG] || []).slice(0, 5).map(([f, label]) => `<a href="${P}${f}">${label}</a>`).join('') +
+      `<a href="${LANG ? '../about.html' : 'about.html'}">عن الموقع</a>`;
+    return `<footer class="site"><div class="wrap row">
+      <div>© <span id="year" class="en">2026</span> <span class="en" style="font-weight:700">Ahmed Abdel Fattah</span> — كل الحقوق محفوظة.</div>
+      <div class="fl">${links}</div></div></footer>`;
+  }
+  function paint(){
+    const h = document.getElementById('hdr'); if(h) h.innerHTML = hdr();
+    const f = document.getElementById('ftr'); if(f) f.innerHTML = ftr();
+    const y = document.getElementById('year'); if(y) y.textContent = new Date().getFullYear();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  window.SITE = {lang: LANG, prefix: P, nav: NAV[LANG] || [], switchTo};
+})();

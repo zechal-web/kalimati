@@ -36,8 +36,11 @@ function shChips(host, items, cur, onPick, fmt){
 }
 async function shPaintSetup(){
   const s = SH.set;
-  shChips($('#shlang'), [['en','إنجليزي'],['de','ألماني']], s.lang, v => { s.lang = v; s.level = v === 'de' ? 'de-a1' : 'a1'; s.topic = ''; shPersist(); shPaintSetup(); });
-  const levels = SH_LEVELS.filter(([k]) => k.startsWith('de-') === (s.lang === 'de'));
+  const langRow = $('#shlang');
+  if(window.SITE_LANG){ s.lang = window.SITE_LANG; if(s.level && s.level.startsWith('de-') !== (s.lang === 'de')) s.level = s.lang === 'de' ? 'de-a1' : 'a1'; if(langRow) langRow.hidden = true; }
+  else shChips(langRow, [['en','إنجليزي'],['de','ألماني']], s.lang, v => { s.lang = v; s.level = v === 'de' ? 'de-a1' : 'a1'; s.topic = ''; shPersist(); shPaintSetup(); });
+  const levels = SH_LEVELS.filter(([k]) => k.startsWith('de-') === (s.lang === 'de'))
+    .map(([k, label]) => [k, window.SITE_LANG ? label.replace('ألماني ', '') : label]);
   shChips($('#shlevels'), levels, s.level, v => { s.level = v; s.topic = ''; shPersist(); shPaintSetup(); });
   shChips($('#shspeed'), SH_SPEEDS.map(r => [r, r + '×']), s.rate, v => { s.rate = Number(v); shPersist(); shPaintSetup(); });
   shChips($('#shgap'), SH_GAPS.map(g => [g, shNum(g) + ' ثانية']), s.gap, v => { s.gap = Number(v); shPersist(); shPaintSetup(); });

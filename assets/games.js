@@ -3,7 +3,8 @@
    Nothing above the chosen level is ever offered. */
 (function(){
 const ORDER = ['a1','a2','b1','b2','c1'];
-const G = {lang: LS.get('k_glang','en')==='de'?'de':'en', mode: LS.get('k_gmode','flash')==='pic'?'pic':'flash'};
+const FORCED = window.SITE_LANG === 'de' ? 'de' : (window.SITE_LANG === 'en' ? 'en' : '');
+const G = {lang: FORCED || (LS.get('k_glang','en')==='de'?'de':'en'), mode: LS.get('k_gmode','flash')==='pic'?'pic':'flash'};
 let run = 0;
 function scopeKey(lang){ return lang==='de'?'k_gscope_de':'k_gscope'; }
 function getScope(lang){
@@ -44,6 +45,7 @@ function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Mat
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 function drawChips(){
+  if(FORCED){ const row = $('#glang'); if(row) row.innerHTML = `<span class="chip on">${FORCED==='de'?'الألماني':'الإنجليزي'}</span>`; } else
   $('#glang').innerHTML = Object.entries({en:'الإنجليزي',de:'الألماني'}).map(([k,label]) => `<button class="chip ${G.lang===k?'on':''}" data-l="${k}" aria-pressed="${G.lang===k}">${label}</button>`).join('');
   $$('#glang .chip').forEach(b => b.onclick = () => { G.lang=b.dataset.l; G.scope=getScope(G.lang); LS.set('k_glang',G.lang); drawChips(); start(); });
   $('#gmode').innerHTML = Object.keys(MODES).map(k => `<button class="chip ${G.mode===k?'on':''}" data-m="${k}" aria-pressed="${G.mode===k}">${MODES[k]}</button>`).join('');

@@ -8,6 +8,7 @@ async function loadDe(level){
   const r = await fetch('data/de-'+level+'.json'); DE_CACHE[level] = await r.json(); return DE_CACHE[level];
 }
 const DE_POS = {noun:'اسم', verb:'فعل', adj:'صفة', adv:'ظرف', prep:'حرف جر', pron:'ضمير', conj:'أداة ربط', det:'أداة تحديد', num:'عدد', modal:'فعل مساعد', interj:'تعجب', phr:'عبارة'};
+const DPSP = window.SITE_PREFIX || '';
 function deEsc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function deTitle(w){ return (w.art ? `<span class="art art-${w.art}">${w.art}</span> ` : '') + deEsc(w.w); }
 /* plays audio/de-<level>/<slug>-<kind>.mp3 (kind: word, informal, ex1, ex2), one shared
@@ -39,7 +40,7 @@ async function initDeList(){
   let state = {q:'', topic:params.get('topic')||'', art:''};
   $('#deeyebrow').textContent = 'Deutsch · ' + DE_LEVELS[level].label;
   $('#decount').textContent = words.length;
-  $('#delevels').innerHTML = Object.keys(DE_LEVELS).map(k => `<a class="chip ${k===level?'on':''}" href="german.html?level=${k}" ${DE_LEVELS[k].live?'':'style="opacity:.45;pointer-events:none"'}>${DE_LEVELS[k].label}${DE_LEVELS[k].live?'':' قريباً'}</a>`).join('');
+  $('#delevels').innerHTML = Object.keys(DE_LEVELS).map(k => `<a class="chip ${k===level?'on':''}" href="${DPSP}words.html?level=${k}" ${DE_LEVELS[k].live?'':'style="opacity:.45;pointer-events:none"'}>${DE_LEVELS[k].label}${DE_LEVELS[k].live?'':' قريباً'}</a>`).join('');
   const tally = {}; words.forEach(w => (w.tags||[]).forEach(t => tally[t] = (tally[t]||0)+1));
   $('#detopics').innerHTML = `<button class="chip ${!state.topic?'on':''}" data-t="">الكل<span class="n">${words.length}</span></button>` +
     Object.keys(tally).sort((a,b)=>tally[b]-tally[a]).map(t => `<button class="chip ${state.topic===t?'on':''}" data-t="${t}">${TOPICS[t]||t}<span class="n">${tally[t]}</span></button>`).join('');
@@ -52,7 +53,7 @@ async function initDeList(){
       (!state.art || w.art === state.art) &&
       (!state.q || (w.w+' '+(w.inf||'')+' '+w.ar).toLowerCase().includes(state.q)));
     $('#decount').textContent = out.length;
-    list.innerHTML = out.map(w => `<a class="wordcard" href="german-word.html?level=${level}&w=${w.slug}"><div class="w en">${deTitle(w)}</div><div class="ar">${deEsc(w.ar)}</div><div class="ipa">${deEsc(w.ipa)}</div></a>`).join('') || '<p class="muted">مفيش نتايج.</p>';
+    list.innerHTML = out.map(w => `<a class="wordcard" href="${DPSP}word.html?level=${level}&w=${w.slug}"><div class="w en">${deTitle(w)}</div><div class="ar">${deEsc(w.ar)}</div><div class="ipa">${deEsc(w.ipa)}</div></a>`).join('') || '<p class="muted">مفيش نتايج.</p>';
   }
   render();
 }
@@ -62,7 +63,7 @@ async function initDeWord(){
   const level = deLevelOf(qs.get('level'));
   const words = await loadDe(level);
   const i = words.findIndex(w => w.slug === qs.get('w'));
-  if(i<0){ host.innerHTML=`<p class="muted">الكلمة دي مش موجودة. <a href="german.html?level=${level}">ارجع لقائمة الكلمات</a></p>`; return; }
+  if(i<0){ host.innerHTML=`<p class="muted">الكلمة دي مش موجودة. <a href="${DPSP}words.html?level=${level}">ارجع لقائمة الكلمات</a></p>`; return; }
   const w = words[i];
   { const seen = LS.get('k_seen_de', []) || []; const k = level+'/'+w.slug; if(!seen.includes(k)){ seen.push(k); LS.set('k_seen_de', seen); } }
   document.title = `${w.art?w.art+' ':''}${w.w} — ${w.ar} | أكسنت`;
@@ -84,8 +85,8 @@ async function initDeWord(){
   <ul class="exlist">${w.ex.map((e,k) => `<li><div class="exen en">${deEsc(e.de)}</div><div class="exar">${deEsc(e.ar)}</div>
     <button class="btn ghost small play" data-clip="ex${k+1}">🔊 اسمع الجملة</button></li>`).join('')}</ul>
   <div class="nav2">
-    ${i>0?`<a href="german-word.html?level=${level}&w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${deTitle(words[i-1])}</div></a>`:'<span></span>'}
-    ${i<words.length-1?`<a href="german-word.html?level=${level}&w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${deTitle(words[i+1])}</div></a>`:'<span></span>'}
+    ${i>0?`<a href="${DPSP}word.html?level=${level}&w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${deTitle(words[i-1])}</div></a>`:'<span></span>'}
+    ${i<words.length-1?`<a href="${DPSP}word.html?level=${level}&w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${deTitle(words[i+1])}</div></a>`:'<span></span>'}
   </div>`;
   const tracks = {word:(w.art?w.art+' ':'')+w.w, informal:w.inf, ...Object.fromEntries(w.ex.map((e,k)=>['ex'+(k+1),e.de]))};
   host.querySelectorAll('[data-clip]').forEach(b=>b.addEventListener('click',()=>playDe(level,w.slug,b.dataset.clip,tracks[b.dataset.clip],b)));

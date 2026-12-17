@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الترديد | أكسنت</title>
+<meta name="description" content="ترديد جمل الموقع جملة جملة: اسمع، وبعدها مساحة تردد فيها بنفسك، بسرعة على مزاجك، ومعاك تسجيل لصوتك.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>أ</text></svg>">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+  <section class="section" id="shsetup">
+    <span class="eyebrow">Shadowing</span><h2>الترديد</h2>
+    <p class="sub">اسمع الجملة من الموقع نفسه، وبعدها بتجيلك مساحة فاضية تردد فيها بصوتك. جملة ورا جملة، من غير ما تلمس الشاشة.</p>
+    <div class="card" style="padding:16px">
+      <p class="q">١. اللغة والمستوى</p>
+      <div class="chips" id="shlang"></div>
+      <div class="chips" id="shlevels"></div>
+      <p class="q">٢. الموضوع <span class="muted small">(اختياري)</span></p>
+      <div class="chips" id="shtopics"></div>
+      <p class="q">٣. سرعة الصوت</p>
+      <div class="chips" id="shspeed"></div>
+      <p class="q">٤. الوقت اللي بعد كل جملة</p>
+      <div class="chips" id="shgap"></div>
+      <p class="q">٥. كرر كل جملة</p>
+      <div class="chips" id="shreps"></div>
+      <label class="shmicrow"><input type="checkbox" id="shmic"><span>سجّل صوتك وقت الترديد وأسمعك جنب الأصل</span></label>
+      <button class="btn primary" id="shstart" style="width:100%;margin-top:14px">ابدأ الترديد</button>
+      <p class="muted small" id="shcount" style="margin:10px 0 0"></p>
+    </div>
+  </section>
+
+  <section class="section" id="shplayer" hidden>
+    <div class="card shcard">
+      <div class="sh-top"><span class="sh-pos en" id="shpos">١ / ١</span><span class="sh-word" id="shword"></span></div>
+      <div class="sh-prog"><i id="shprog"></i></div>
+      <div class="sh-en en" id="shen"></div>
+      <div class="sh-ar" id="shar"></div>
+      <div class="sh-state" id="shstate">…</div>
+      <div class="sh-gap"><i id="shgapbar"></i><span class="sh-gapnum en" id="shgapnum"></span></div>
+      <div class="sh-btns">
+        <button class="btn ghost" id="shprev" aria-label="السابق">⏮</button>
+        <button class="btn primary" id="shplay">▶ ابدأ</button>
+        <button class="btn ghost" id="shnext" aria-label="التالي">⏭</button>
+      </div>
+      <div class="sh-compare" id="shcompare" hidden>
+        <button class="btn ghost small" id="shorig">🔊 الأصل</button>
+        <button class="btn ghost small" id="shmine">🎤 صوتك</button>
+      </div>
+      <div class="chips" id="shquick" style="margin-top:12px"></div>
+      <div style="margin-top:6px"><button class="btn ghost small" id="shback">تغيير الإعدادات</button></div>
+    </div>
+  </section>
+</main>
+<div id="ftr"></div>
+<script>window.SITE_LANG="de";window.SITE_PREFIX="de/";</script>
+<script src="assets/site.js"></script>
+<script src="data/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/de.js"></script>
+<script src="assets/shadow.js"></script>
+<script>(function(){var y=document.getElementById('year'); if(y) y.textContent=new Date().getFullYear();})();</script>
+</body>
+</html>

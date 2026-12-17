@@ -1,4 +1,5 @@
 /* كلماتي — منطق الموقع */
+const SP = window.SITE_PREFIX || '';   /* 'en/' or 'de/' inside a language section */
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 const LS = {
@@ -102,7 +103,7 @@ function renderPlan(){
   if(!box) return;
   if(!p){ box.innerHTML = `<h3>لسه معملتش خطتك</h3><p class="muted small">3 أسئلة صغيرة ونعملك خطة على مقاسك.</p><button class="btn primary small" onclick="openQuiz()">اعمل خطتي</button>`; return; }
   const t = planText(p);
-  box.innerHTML = `<h3>${t.title}</h3><p class="muted small" style="margin:6px 0 12px">${t.body}</p><div class="chips" style="margin:0"><span class="chip on">${p.minutes} دقيقة/يوم</span><a class="chip" href="words.html">ابدأ الكلمات</a><button class="chip" onclick="openQuiz()">تعديل</button></div>`;
+  box.innerHTML = `<h3>${t.title}</h3><p class="muted small" style="margin:6px 0 12px">${t.body}</p><div class="chips" style="margin:0"><span class="chip on">${p.minutes} دقيقة/يوم</span><a class="chip" href="${SP}words.html">ابدأ الكلمات</a><button class="chip" onclick="openQuiz()">تعديل</button></div>`;
 }
 let quizState = {};
 function openQuiz(){
@@ -168,7 +169,7 @@ async function initWords(){
   if(ey) ey.textContent = 'Level ' + LEVELS[level].label;
   const lvEl = $('#levelchips');
   if(lvEl){
-    lvEl.innerHTML = Object.keys(LEVELS).map(k => `<a class="chip ${state.level===k?'on':''}" href="words.html?level=${k}" ${LEVELS[k].live?'':'style="opacity:.45;pointer-events:none"'}>${LEVELS[k].label}${LEVELS[k].live?'':' قريباً'}</a>`).join('');
+    lvEl.innerHTML = Object.keys(LEVELS).map(k => `<a class="chip ${state.level===k?'on':''}" href="${SP}words.html?level=${k}" ${LEVELS[k].live?'':'style="opacity:.45;pointer-events:none"'}>${LEVELS[k].label}${LEVELS[k].live?'':' قريباً'}</a>`).join('');
   }
   const topicChips = $('#topicchips');
   const tally = {};
@@ -200,9 +201,9 @@ async function initWords(){
       rows = rows.filter(w => w.w.toLowerCase().includes(state.q) || (w.ar||'').includes(state.q) || (latin.length > 0 && w.w.toLowerCase().replace(/[^a-z]/g,'').startsWith(latin)));
     }
     if(countEl) countEl.textContent = rows.length;
-    list.innerHTML = rows.map(w => `<a class="wordcard" href="word.html?level=${state.level}&w=${w.slug}">
+    list.innerHTML = rows.map(w => `<a class="wordcard" href="${SP}word.html?level=${state.level}&w=${w.slug}">
       <div class="w en">${w.w}${favs.includes(w.slug)?' <span style="color:var(--warm)">★</span>':''}</div>
-      <div class="ar">${w.ar}</div><div class="ipa">${w.ipa}</div></a>`).join('') || '<p class="muted">مفيش نتايج هنا. جرب كلمة تانية، أو بص في <a href="street.html" style="color:var(--accent);font-weight:700">عبارات الشارع</a>.</p>';
+      <div class="ar">${w.ar}</div><div class="ipa">${w.ipa}</div></a>`).join('') || '<p class="muted">مفيش نتايج هنا. جرب كلمة تانية، أو بص في <a href="${SP}street.html" style="color:var(--accent);font-weight:700">عبارات الشارع</a>.</p>';
   }
   render();
 }
@@ -215,7 +216,7 @@ async function initWord(){
   const words = await loadWords(level);
   const slug = qs.get('w') || words[0].slug;
   const i = words.findIndex(w => w.slug === slug);
-  if(i < 0){ host.innerHTML = '<p class="muted">الكلمة مش موجودة. <a href="words.html">ارجع للكلمات</a></p>'; return; }
+  if(i < 0){ host.innerHTML = `<p class="muted">الكلمة مش موجودة. <a href="${SP}words.html">ارجع للكلمات</a></p>`; return; }
   const w = words[i];
   const favs = LS.get('k_favs', []);
   { const seen = LS.get('k_seen', []) || []; const key = level+'/'+w.slug; if(!seen.includes(key)){ seen.push(key); LS.set('k_seen', seen); } }
@@ -235,14 +236,14 @@ async function initWord(){
       </div>
     </div>
     <div class="meaning">${w.ar}</div>
-    <div class="chips">${(w.tags||[]).map(t => `<a class="chip" href="words.html?level=${level}&topic=${t}">${TOPICS[t]||t}</a>`).join('')}<span class="chip">${POS[w.pos]||w.pos}</span></div>
+    <div class="chips">${(w.tags||[]).map(t => `<a class="chip" href="${SP}words.html?level=${level}&topic=${t}">${TOPICS[t]||t}</a>`).join('')}<span class="chip">${POS[w.pos]||w.pos}</span></div>
   </div>
   <h2 style="font-size:20px;margin:18px 0 0">أمثلة</h2>
   <ul class="exlist">${(w.ex||[]).map((e,k) => `<li><div class="exen en">${e.en}</div><div class="exar">${e.ar}</div>
     <button class="btn ghost small play" data-clip="ex${k+1}">🔊 اسمع الجملة</button></li>`).join('')}</ul>
   <div class="nav2">
-    ${i>0?`<a href="word.html?level=${level}&w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${words[i-1].w}</div></a>`:'<span></span>'}
-    ${i<words.length-1?`<a href="word.html?level=${level}&w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${words[i+1].w}</div></a>`:'<span></span>'}
+    ${i>0?`<a href="${SP}word.html?level=${level}&w=${words[i-1].slug}"><div class="lbl">السابقة</div><div class="en" style="font-weight:700">${words[i-1].w}</div></a>`:'<span></span>'}
+    ${i<words.length-1?`<a href="${SP}word.html?level=${level}&w=${words[i+1].slug}" style="text-align:end"><div class="lbl">التالية</div><div class="en" style="font-weight:700">${words[i+1].w}</div></a>`:'<span></span>'}
   </div>`;
   const tracks={us:w.w,street:w.w,...Object.fromEntries((w.ex||[]).map((x,i)=>['ex'+(i+1),x.en]))};
   host.querySelectorAll('[data-clip]').forEach(b=>b.addEventListener('click',()=>playClip(level,w.slug,b.dataset.clip,tracks[b.dataset.clip],b)));

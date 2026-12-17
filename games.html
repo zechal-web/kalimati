@@ -3,44 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الألعاب | أكسنت</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e7c66'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>أ</text></svg>">
+<title>أكسنت — نقل للقسم الجديد</title>
+<script>
+(function(){
+  var p = (location.pathname.split('/').pop() || 'index.html').replace('.html','');
+  var q = location.search, h = location.hash;
+  var lvl = '';
+  try{ lvl = new URLSearchParams(q).get('level') || ''; }catch(e){}
+  var map = {words:'en/words.html', word:'en/word.html', topics:'en/topics.html', games:'en/games.html',
+             street:'en/street.html', podcast:'en/podcast.html', shadow:'en/shadow.html', youtube:'en/youtube.html',
+             german:'de/words.html', 'german-word':'de/word.html'};
+  var target = map[p] || 'index.html';
+  if(/^de-/.test(lvl)) target = (p === 'word' || p === 'german-word') ? 'de/word.html' : 'de/words.html';
+  location.replace(target + q + h);
+})();
+</script>
 </head>
-<body>
-<div class="devbar"><div class="wrap in"><span class="dot"></span><span class="pill">قيد التطوير</span><span>الإنجليزي: A1 لحد C1 (4,713 كلمة). الألماني: A1 و A2. فيه ألعاب مراجعة للغتين.</span><a href="about.html">اعرف أكتر ←</a></div></div>
-<header class="site">
-  <div class="wrap bar">
-    <a class="brand" href="index.html"><span class="logo">أ</span> أكسنت</a>
-    <nav class="main">
-      <a href="index.html">الرئيسية</a><a href="words.html">الكلمات</a><a href="topics.html">المواضيع</a>
-      <a href="games.html">الألعاب</a><a href="shadow.html">الترديد</a><a href="youtube.html">يوتيوب</a><a href="german.html">الألماني</a><a href="street.html">الشارع</a><a href="podcast.html">البودكاست</a><a href="about.html">عن الموقع</a>
-    </nav>
-    <button class="iconbtn js-theme" aria-label="الوضع الليلي">☾</button>
-  </div>
-</header>
-<main class="wrap">
-  <section class="section">
-    <span class="eyebrow">Games</span><h2>الألعاب</h2>
-    <p class="sub">اختار اللعبة، وبعدين اختار الكلمات اللي هتلعب بيها. مفيش كلمة بتظهر من فوق المستوى اللي اخترته.</p>
-    <div class="chips" id="glang" aria-label="اللغة"></div>
-    <div class="chips" id="gmode" style="margin-top:8px"></div>
-    <div class="card" style="margin-top:12px">
-      <div class="muted small" style="font-weight:800;margin-bottom:8px">اللعب بإيه؟</div>
-      <div class="chips" id="gscope"></div>
-      <div class="muted small" id="gscopenote" style="margin-top:8px"></div>
-    </div>
-    <div id="gstage" style="margin-top:16px"></div>
-    <p class="muted small" id="gcredit" hidden>رسومات <a href="https://github.com/jdecked/twemoji">Twemoji</a> من Twitter, Inc. ومساهمين، بترخيص <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-  </section>
-</main>
-<footer class="site"><div class="wrap row"><div>© <span id="year" class="en">2026</span> <span class="en" style="font-weight:700">Ahmed Abdel Fattah</span></div><div class="fl"><a href="words.html">الكلمات</a><a href="games.html">الألعاب</a><a href="street.html">الشارع</a><a href="podcast.html">البودكاست</a><a href="about.html">عن الموقع</a></div></div></footer>
-<script src="data/data.js"></script>
-<script src="assets/pics.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/de.js"></script>
-<script src="assets/games.js"></script>
-<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<body style="font-family:system-ui,sans-serif;padding:28px;text-align:center;line-height:1.7">
+<p>الموقع بقى قسمين: إنجليزي وألماني.</p>
+<p><a href="index.html">اختار اللغة من هنا</a></p>
 </body>
 </html>

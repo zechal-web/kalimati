@@ -1,0 +1,308 @@
+{
+ "a1": [
+  {
+   "title": "Ahmed's day",
+   "text": "Ahmed lives in Alexandria with his family. He is eighteen years old and he studies English every day. In the morning he goes to school by bus. After school he works in a small shop near his home. He likes his job because he meets new people. In the evening he plays football with his friends. On Friday he visits his grandmother. She makes good food and he always eats too much.",
+   "q": [
+    {
+     "q": "أحمد ساكن فين؟",
+     "opts": [
+      "الإسكندرية",
+      "القاهرة",
+      "أسوان",
+      "طنطا"
+     ],
+     "a": 0
+    },
+    {
+     "q": "بيروح المدرسة إزاي؟",
+     "opts": [
+      "بالأتوبيس",
+      "بالمترو",
+      "ماشي على رجله",
+      "بالعربية"
+     ],
+     "a": 0
+    },
+    {
+     "q": "ليه بيحب شغله؟",
+     "opts": [
+      "لأنه بيقابل ناس جديدة",
+      "لأنه قريب من البيت",
+      "لأن الفلوس كتير",
+      "لأن المدير طيب"
+     ],
+     "a": 0
+    },
+    {
+     "q": "بيعمل إيه يوم الجمعة؟",
+     "opts": [
+      "بيزور جدته",
+      "بيلعب كورة",
+      "بيذاكر إنجليزي",
+      "بيشتغل في المحل"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ],
+ "a2": [
+  {
+   "title": "A trip to Hurghada",
+   "text": "Last summer, Sara travelled to Hurghada with two friends. They booked a small hotel near the beach and stayed for five days. The weather was very hot, so they swam in the morning and rested in the afternoon. On the third day, the boat trip was cancelled because of the wind, and they were disappointed. Instead, they visited the old market and bought presents for their families. Sara says the trip was not perfect, but she would like to go back next year with more time.",
+   "q": [
+    {
+     "q": "سارة سافرت مع مين؟",
+     "opts": [
+      "صاحبتين",
+      "أخوها",
+      "أهلها",
+      "لوحدها"
+     ],
+     "a": 0
+    },
+    {
+     "q": "ناموا فين؟",
+     "opts": [
+      "فندق صغير جنب البحر",
+      "في بيت صاحبها",
+      "في مركب",
+      "في شقة"
+     ],
+     "a": 0
+    },
+    {
+     "q": "ليه رحلة المركب اتلغت؟",
+     "opts": [
+      "بسبب الرياح",
+      "بسبب المطر",
+      "لأنهم كانوا تعبانين",
+      "لأن الفلوس خلصت"
+     ],
+     "a": 0
+    },
+    {
+     "q": "سارة حاسة إن الرحلة إيه؟",
+     "opts": [
+      "مش مثالية بس عايزة ترجع",
+      "أحسن رحلة في حياتها",
+      "وحشة ومش هترجع",
+      "عادية ومش فارقة"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ],
+ "b1": [
+  {
+   "title": "Working from home",
+   "text": "Working from home sounds easy, but it is not always. When I started my new job last year, I had no office and no manager next to me. The first month was difficult: I answered emails at midnight and forgot to take breaks. Then I made two simple rules. First, I work in the same room every morning, and I close the door. Second, I stop at six, even if the work is not finished. These rules changed everything. My family knows when I am busy, and I sleep better. If you are starting to work from home, decide your hours before you decide your desk.",
+   "q": [
+    {
+     "q": "إيه أصعب حاجة في أول شهر؟",
+     "opts": [
+      "كان بيرد على إيميلات نص الليل وبينسى يرتاح",
+      "مكنش عنده لابتوب",
+      "مديره كان بيتصل كتير",
+      "مكانش فاهم الشغل"
+     ],
+     "a": 0
+    },
+    {
+     "q": "القاعدة التانية إيه؟",
+     "opts": [
+      "بيقف الساعة ستة حتى لو الشغل مخلصش",
+      "بيشتغل في أوضة واحدة",
+      "بيقفل الباب",
+      "بيصحى بدري"
+     ],
+     "a": 0
+    },
+    {
+     "q": "إيه نصيحته لحد بيبدأ يشتغل من البيت؟",
+     "opts": [
+      "يحدد ساعاته قبل مكتبه",
+      "يشتري مكتب كبير",
+      "يشتغل في الصالة",
+      "يستقيل"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ],
+ "b2": [
+  {
+   "title": "The training session",
+   "text": "The training session was supposed to last one hour, but the new agents kept asking questions, so it ran almost three. Most of them had never spoken to a customer on the phone before, and their main worry was not the product but the silence. What do you say while the customer is thinking? The trainer's advice was simple: do not fill every pause. A short silence, she said, sounds confident; a stream of words sounds nervous. She asked each agent to record a two-minute call and listen to it the next morning. The ones who did it improved faster than the ones who only read the notes. By the end of the week, two of them had taken their first real calls, and both said the recording was harder than the customer.",
+   "q": [
+    {
+     "q": "ليه التدريب خد وقت أطول من ساعة؟",
+     "opts": [
+      "لأن المتدربين كانوا بيسألوا كتير",
+      "لأن المدرب اتأخر",
+      "لأن النت قطع",
+      "لأن عددهم كبير"
+     ],
+     "a": 0
+    },
+    {
+     "q": "إيه أكتر حاجة كانت مقلقاهم؟",
+     "opts": [
+      "السكوت في المكالمة",
+      "اسم المنتج",
+      "الأسعار",
+      "الكمبيوتر"
+     ],
+     "a": 0
+    },
+    {
+     "q": "نصيحة المدربة إيه؟",
+     "opts": [
+      "مايملاش كل وقفة كلام",
+      "يتكلم بسرعة",
+      "يقرا النوتس",
+      "يسأل المدير"
+     ],
+     "a": 0
+    },
+    {
+     "q": "مين اتحسن أسرع؟",
+     "opts": [
+      "اللي سمعوا تسجيلهم تاني يوم",
+      "اللي قروا النوتس بس",
+      "اللي سألوا كتير",
+      "اللي خدوا مكالمات حقيقية على طول"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ],
+ "c1": [
+  {
+   "title": "What inflation hides",
+   "text": "Economists often describe inflation as a rise in the general price level, but the phrase hides what people actually experience. For a household that rents and drives, the cost of shelter and fuel matters far more than the average basket the statisticians assemble. This is why the same inflation figure can feel dishonest to one family and generous to another. The gap is not a matter of opinion; it follows from the weights. A statistician who spends a third of her budget on restaurants will experience a restaurant-price shock very differently from a driver whose fuel bill has doubled. None of this makes the official number wrong. It makes it an average, and an average is a poor guide to any single life. The useful question is not whether inflation is high, but which prices in your own basket moved, and by how much.",
+   "q": [
+    {
+     "q": "ليه رقم التضخم ممكن يحس إنه مش صادق؟",
+     "opts": [
+      "لأن كل بيت عنده سلة أسعار مختلفة",
+      "لأن الأرقام غلط",
+      "لأن الحكومة بتخبي",
+      "لأن الأسعار مش بتتغير"
+     ],
+     "a": 0
+    },
+    {
+     "q": "الكاتب شايف الرقم الرسمي إيه؟",
+     "opts": [
+      "متوسط، ومش دليل كافي لحياة واحدة",
+      "غلط تمامًا",
+      "دقيق لكل بيت",
+      "مالوش لازمة"
+     ],
+     "a": 0
+    },
+    {
+     "q": "السؤال المفيد حسب الكاتب؟",
+     "opts": [
+      "أسعار إيه اللي اتحركت في سلتك وبكام",
+      "التضخم عالي ولا لأ",
+      "الحكومة هتعمل إيه",
+      "الدولار بكام"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ],
+ "de-a1": [
+  {
+   "title": "Omar in Berlin",
+   "text": "Ich heiße Omar. Ich wohne in Berlin und arbeite in einem Callcenter. Ich stehe um sechs Uhr auf und fahre mit dem Bus zur Arbeit. Um neun Uhr beginne ich meine Schicht. In der Pause esse ich ein Brot und trinke einen Kaffee. Nach der Arbeit gehe ich oft einkaufen. Am Wochenende lerne ich Deutsch mit meiner Freundin.",
+   "q": [
+    {
+     "q": "عمر بيشتغل فين؟",
+     "opts": [
+      "كول سنتر في برلين",
+      "مطعم",
+      "مدرسة",
+      "مستشفى"
+     ],
+     "a": 0
+    },
+    {
+     "q": "بيروح الشغل إزاي؟",
+     "opts": [
+      "بالباص",
+      "بالمترو",
+      "بالعجلة",
+      "ماشي"
+     ],
+     "a": 0
+    },
+    {
+     "q": "بيعمل إيه في البريك؟",
+     "opts": [
+      "بياكل ساندويتش ويشرب قهوة",
+      "بينام",
+      "بيتكلم في التليفون",
+      "بيقرا كتاب"
+     ],
+     "a": 0
+    },
+    {
+     "q": "بيعمل إيه في الويك إند؟",
+     "opts": [
+      "بيتعلم ألماني مع صاحبته",
+      "بيشتغل",
+      "بيسافر",
+      "بيطبخ"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ],
+ "de-a2": [
+  {
+   "title": "Ein Termin beim Arzt",
+   "text": "Letzte Woche habe ich zum ersten Mal einen Termin beim Arzt allein gemacht. Ich hatte Angst am Telefon, weil ich die Wörter für meinen Arm nicht kannte. Die Frau am Telefon war sehr freundlich und hat langsam gesprochen. Sie hat mir einen Termin am Dienstag um zehn Uhr gegeben. Beim Arzt habe ich dann gesagt: Mein Arm tut seit drei Tagen weh. Er hat mir Tabletten gegeben und gesagt, ich soll viel Wasser trinken. Nächstes Mal rufe ich früher an.",
+   "q": [
+    {
+     "q": "ليه كان خايف في التليفون؟",
+     "opts": [
+      "لأنه مكنش يعرف كلمات إيده بالألماني",
+      "لأنه مكنش عارف رقم الدكتور",
+      "لأنهم بيتكلموا إنجليزي",
+      "لأنه اتأخر"
+     ],
+     "a": 0
+    },
+    {
+     "q": "الدكتور قاله يعمل إيه؟",
+     "opts": [
+      "ياخد حبوب ويشرب مياه كتير",
+      "ينام كتير",
+      "يعمل أشعة",
+      "ييجي تاني يوم"
+     ],
+     "a": 0
+    },
+    {
+     "q": "إيه اللي اتعلمه من الموقف؟",
+     "opts": [
+      "إنه هيتصل بدري المرة الجاية",
+      "إنه مش هيروح للدكتور تاني",
+      "إنه لازم يتعلم إنجليزي",
+      "إن التليفون صعب"
+     ],
+     "a": 0
+    }
+   ]
+  }
+ ]
+}
