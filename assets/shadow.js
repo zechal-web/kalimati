@@ -144,8 +144,9 @@ function shPaintButtons(){
   const b = $('#shplay'); if(b) b.textContent = SH.running ? '⏸ وقف' : '▶ ابدأ';
   const quick = $('#shquick');
   if(quick){
-    quick.innerHTML = SH_SPEEDS.map(r => `<button class="chip ${SH.set.rate===r?'on':''}" data-r="${r}">${r}×</button>`).join('') +
-      SH_GAPS.map(g => `<button class="chip ${SH.set.gap===g?'on':''}" data-g="${g}">${shNum(g)}ث</button>`).join('');
+    quick.innerHTML =
+      `<div class="shqrow"><span class="shqlabel">السرعة</span>` + SH_SPEEDS.map(r => `<button class="chip ${SH.set.rate===r?'on':''}" data-r="${r}">${r}×</button>`).join('') + `</div>` +
+      `<div class="shqrow"><span class="shqlabel">الوقت</span>` + SH_GAPS.map(g => `<button class="chip ${SH.set.gap===g?'on':''}" data-g="${g}">${shNum(g)}ث</button>`).join('') + `</div>`;
     $$('button', quick).forEach(x => x.onclick = () => {
       if(x.dataset.r) SH.set.rate = Number(x.dataset.r);
       if(x.dataset.g) SH.set.gap = Number(x.dataset.g);

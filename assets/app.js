@@ -295,7 +295,9 @@ async function initPod(){
   host.innerHTML = POD.map(e => `<div class="card ep" data-card="${e.id}">
     <div class="head">
       <div class="num en">${e.id.replace('ep','')}</div>
-      <div style="flex:1"><div style="font-weight:800;font-size:18px">${e.title}</div><div class="muted small">${e.titleAr} · ${e.level}</div></div>
+      <div class="epmeta"><div class="eptitle">${e.title}</div><div class="muted small">${e.titleAr} · ${e.level}</div></div>
+    </div>
+    <div class="epacts">
       <button class="btn primary small" data-ep="${e.id}">▶ اسمع</button>
       <button class="btn ghost small" onclick="toggleTranscript('${e.id}')">النص</button>
     </div>
