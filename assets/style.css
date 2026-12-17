@@ -312,7 +312,7 @@ body.podbar-on main{padding-bottom:96px}
 
 /* ---------- youtube ---------- */
 .ytwrap{position:relative;width:100%;aspect-ratio:16/9;margin:14px 0;border-radius:var(--radius-sm);overflow:hidden;background:#000;box-shadow:var(--sh2)}
-.ytwrap iframe,.ytwrap > div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytwrap iframe,.ytwrap > div{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
 .ytmarks{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
 .ytmarks b{color:var(--ink)}
 
