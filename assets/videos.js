@@ -272,6 +272,24 @@ async function initVideo(){
         }
       }
     });
+    /* some browsers never deliver the API's ready event to the parent page,
+       so also treat the player as usable once it reports a real duration */
+    let tries = 0;
+    const boot = setInterval(() => {
+      tries++;
+      try{
+        const d = VID.player && VID.player.getDuration ? VID.player.getDuration() : 0;
+        if(d > 0){
+          clearInterval(boot);
+          if(!VID.ready){
+            VID.ready = true;
+            if(!saved){ VID.sentences = vChunks(d, 8); VID.idx = Math.min(VID.idx, VID.sentences.length - 1); vPaint(); }
+            try{ VID.player.setPlaybackRate(VID.speed); }catch(e){}
+          }
+        }
+      }catch(e){}
+      if(tries > 40) clearInterval(boot);
+    }, 500);
     clearInterval(VID.timer);
     VID.timer = setInterval(() => {
       if(!VID.ready || !VID.playing) return;
