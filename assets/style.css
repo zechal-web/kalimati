@@ -405,3 +405,23 @@ body.podbar-on main{padding-bottom:96px}
 .vmicbtn svg{flex:0 0 auto}
 .vrow2{display:flex;gap:8px;margin-top:8px}
 .vrow2 .btn{flex:1}
+
+/* ---- clip page: transcript + practice ---- */
+.trctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 10px}
+.fsz{display:flex;gap:6px}
+.fsbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;font-size:12.5px;line-height:1;cursor:pointer}
+.fsbtn:active{background:var(--sand)}
+.trlist{--trfs:17px;display:flex;flex-direction:column;gap:8px}
+.trline{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.trline.on{border-color:var(--em);box-shadow:0 0 0 3px color-mix(in srgb,var(--em) 14%,transparent)}
+.trts{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:4px;min-width:32px}
+.trbody{display:block;flex:1;min-width:0}
+.trsrc{display:block;font-family:var(--en);direction:ltr;text-align:left;font-size:var(--trfs);font-weight:700;line-height:1.45;color:var(--ink);word-break:break-word}
+.trar{display:block;margin-top:4px;font-size:calc(var(--trfs) - 3px);line-height:1.6;color:var(--ink2)}
+.trlist.noar .trar{display:none}
+.trnote{margin-top:12px}
+.vstart{width:100%;margin-top:14px;padding:15px;font-size:16px;border-radius:16px}
+.vtar{font-size:15.5px;line-height:1.65;color:var(--ink2);margin-top:6px}
+.vtar[hidden]{display:none}
+#pastewrap{margin-top:12px}
+#vtr{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;background:var(--card);color:var(--ink)}

@@ -11,7 +11,7 @@
   var lvl = '';
   try{ lvl = new URLSearchParams(q).get('level') || ''; }catch(e){}
   var map = {words:'en/words.html', word:'en/word.html', topics:'en/topics.html', games:'en/games.html',
-             street:'en/street.html', podcast:'en/podcast.html', shadow:'en/shadow.html', youtube:'en/youtube.html',
+             street:'en/street.html', podcast:'en/podcast.html', shadow:'en/shadow.html', youtube:'en/videos.html',
              german:'de/words.html', 'german-word':'de/word.html'};
   var target = map[p] || 'index.html';
   if(/^de-/.test(lvl)) target = (p === 'word' || p === 'german-word') ? 'de/word.html' : 'de/words.html';
