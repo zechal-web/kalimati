@@ -27,6 +27,11 @@
         <input id="bk_pw2" type="password" placeholder="كلمة سر جديدة" autocomplete="new-password">
         <button class="btn ghost small" id="bk_signup">اعمل حساب</button>
         <p class="muted small" id="bk_msg2"></p>
+        <div id="bk_codebox" hidden style="margin-top:10px">
+          <input id="bk_code" inputmode="numeric" maxlength="6" placeholder="الكود ٦ أرقام" autocomplete="one-time-code">
+          <button class="btn primary small" id="bk_verify">تأكيد الكود</button>
+          <button class="btn ghost small" id="bk_resend">ابعت كود تاني</button>
+        </div>
       </div></div>`;
   }
   function bindSignIn(after){
@@ -47,8 +52,28 @@
       msg.textContent = 'بيعمل الحساب…';
       try{
         const r = await BK.signUp(email, pw, name);
-        if(r && r.access_token){ after(); }
-        else { msg.textContent = 'الحساب اتعمل. لو الخدمة طلبت تأكيد إيميل، افتح الرسالة وبعدين ادخل.'; }
+        if(r && r.access_token){ after(); return; }
+        /* no session yet: the mail carries a six-digit code, so ask for it right here */
+        q('#bk_codebox').hidden = false;
+        msg.textContent = 'بعتنا كود ٦ أرقام على ' + email + '. اكتبه تحت. (لو مجاش في دقيقة، بص في السبام.)';
+        const go = q('#bk_verify');
+        const resend = q('#bk_resend');
+        if(resend) resend.onclick = async () => {
+          try{ await BK.resendCode(email); msg.textContent = 'بعتنا كود تاني. الكود بيتبعت مرتين في الساعة بس، فاستنى لو قال إن الحد خلص.'; }
+          catch(e){ msg.textContent = 'مش عارف أبعت كود تاني: ' + e.message; }
+        };
+        if(go) go.onclick = async () => {
+          const code = (q('#bk_code').value || '').trim();
+          if(!/^[0-9]{6}$/.test(code)){ msg.textContent = 'الكود ٦ أرقام.'; return; }
+          msg.textContent = 'بنأكد…';
+          try{
+            const v = await BK.verifyCode(email, code);
+            if(v && v.access_token){ after(); }
+            else { msg.textContent = 'الكود مش مظبوط. جرّب تاني أو اطلب كود جديد.'; }
+          }catch(e){
+            msg.textContent = /expired|invalid/i.test(e.message) ? 'الكود غلط أو انتهت مدته. اطلب كود جديد.' : ('مش عارف أأكد: ' + e.message);
+          }
+        };
       }catch(e){ msg.textContent = 'مش عارف أعمل الحساب: ' + e.message; }
     };
   }

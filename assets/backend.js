@@ -33,6 +33,14 @@
     if(r && r.access_token) setSession(r);
     return r;
   };
+  /* email confirmation: signup hands back a user with no session, then the six-digit
+     code from the mail turns into a session */
+  B.verifyCode = async (email, code) => {
+    const r = await req('/auth/v1/verify', {method:'POST', body: JSON.stringify({type:'signup', email, token: String(code || '').trim()})});
+    if(r && r.access_token) setSession(r);
+    return r;
+  };
+  B.resendCode = (email) => req('/auth/v1/resend', {method:'POST', body: JSON.stringify({type:'signup', email})});
   B.signIn = async (email, password) => {
     const r = await req('/auth/v1/token?grant_type=password', {method:'POST', body: JSON.stringify({email, password})});
     setSession(r); return r;
@@ -42,6 +50,25 @@
 
   B.profile = () => B.user() ? req('/rest/v1/profiles?select=*&id=eq.' + B.user().id).then(r => (r || [])[0] || null) : Promise.resolve(null);
   B.subscription = () => B.user() ? req('/rest/v1/my_subscription').then(r => (r || [])[0] || null) : Promise.resolve(null);
+
+  /* the plan belongs to the account, not to one browser: saved on the profile row */
+  B.savePlan = (lang, plan) => {
+    if(!B.user()) return Promise.resolve(null);
+    const col = lang === 'de' ? 'plan_de' : 'plan_en';
+    const body = {plan_saved_at: new Date().toISOString()};
+    body[col] = plan;
+    return req('/rest/v1/profiles?id=eq.' + B.user().id, {
+      method: 'PATCH',
+      headers: {'Prefer': 'return=representation'},
+      body: JSON.stringify(body)
+    });
+  };
+  B.getPlan = async (lang) => {
+    if(!B.user()) return null;
+    const rows = await req('/rest/v1/profiles?select=plan_en,plan_de&id=eq.' + B.user().id);
+    const row = (rows || [])[0] || {};
+    return (lang === 'de' ? row.plan_de : row.plan_en) || null;
+  };
 
   B.chat = (lang, level, limit) => req('/rest/v1/chat_messages?select=id,body,created_at,level,user_id,profiles(name)&lang=eq.' + encodeURIComponent(lang) +
     (level ? '&level=eq.' + encodeURIComponent(level) : '') + '&order=created_at.desc&limit=' + (limit || 50));

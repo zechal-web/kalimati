@@ -779,14 +779,34 @@
       savePlan({from, to, days});
     };
     renderPlan();
+    hydratePlanFromAccount();
   }
 
   function savePlan(cfg){
     const p = buildPlan(Object.assign({start: new Date().toISOString()}, cfg));
+    const state = {p, done: [], made: new Date().toISOString()};
     ACC.set(PK + 'planCfg', cfg);
-    ACC.set(PK + 'plan', {p, done: [], made: new Date().toISOString()});
+    ACC.set(PK + 'plan', state);
     ACC.set('last', 'عملت خطة ' + cfg.days + ' يوم');
+    /* the plan also lives on the account, so a new phone or a cleared browser keeps it */
+    try{
+      if(window.BK && BK.configured && BK.configured() && BK.user && BK.user()) BK.savePlan(L1, state);
+    }catch(e){}
     renderPlan();
+  }
+
+  /* signed in on a device with no local plan: pull the account's plan down */
+  async function hydratePlanFromAccount(){
+    try{
+      if(!(window.BK && BK.configured && BK.configured() && BK.user && BK.user())) return;
+      if(planState()) return;
+      const remote = await BK.getPlan(L1);
+      if(remote && remote.p){
+        ACC.set(PK + 'plan', remote);
+        if(remote.p.cfg) ACC.set(PK + 'planCfg', remote.p.cfg);
+        renderPlan();
+      }
+    }catch(e){}
   }
 
   function renderPlan(){
