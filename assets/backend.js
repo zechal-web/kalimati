@@ -18,9 +18,36 @@
   function session(){ try{ return JSON.parse(localStorage.getItem(SKEY) || 'null'); }catch(e){ return null; } }
   function setSession(s){ if(s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); }
 
-  async function req(path, opts){
+  /* the access token lives an hour; swap it for a fresh one instead of failing */
+  let refreshing = null;
+  async function refresh(){
+    const s = session();
+    if(!s || !s.refresh_token) return false;
+    if(refreshing) return refreshing;
+    refreshing = (async () => {
+      try{
+        const r = await fetch(cfg.url.replace(/\/$/, '') + '/auth/v1/token?grant_type=refresh_token', {
+          method:'POST', headers:{'apikey': cfg.anonKey, 'Content-Type':'application/json'},
+          body: JSON.stringify({refresh_token: s.refresh_token})
+        });
+        if(!r.ok) return false;
+        const j = await r.json();
+        if(!j || !j.access_token) return false;
+        setSession({access_token: j.access_token, refresh_token: j.refresh_token || s.refresh_token, user: j.user || s.user});
+        return true;
+      }catch(e){ return false; }
+      finally{ refreshing = null; }
+    })();
+    return refreshing;
+  }
+  B.refresh = refresh;
+
+  async function req(path, opts, retried){
     if(!B.configured()) throw new Error('not_configured');
-    const r = await fetch(cfg.url.replace(/\/$/, '') + path, Object.assign({headers: headers()}, opts || {}));
+    let r = await fetch(cfg.url.replace(/\/$/, '') + path, Object.assign({headers: headers()}, opts || {}));
+    if(r.status === 401 && !retried && await refresh()){
+      r = await fetch(cfg.url.replace(/\/$/, '') + path, Object.assign({headers: headers()}, opts || {}));
+    }
     const text = await r.text();
     let body = null;
     try{ body = text ? JSON.parse(text) : null; }catch(e){ body = text; }
