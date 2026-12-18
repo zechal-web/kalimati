@@ -13,8 +13,8 @@
     de: [['index.html','الرئيسية'],['plan.html','خطتي'],['progress.html','تقدمي'],['achievements.html','إنجازاتي'],
          ['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],['shadow.html','الترديد'],
          ['videos.html','فيديوهات'],['tests.html','الاختبارات'],['dict.html','القاموس'],['speak.html','التحدث'],
-         ['pronounce.html','نطق الكلمات'],['mywords.html','كلماتي'],['translate.html','الترجمة'],
-         ['settings.html','الإعدادات'],['howto.html','كيف أستخدم الموقع']]
+         ['pronounce.html','نطق الكلمات'],['mywords.html','كلماتي'],['chat.html','الشات'],['translate.html','الترجمة'],
+         ['settings.html','الإعدادات'],['admin.html','الإدارة'],['howto.html','كيف أستخدم الموقع']]
   };
   const DEV = {
     en: 'قسم الإنجليزي: A1 لحد C1 — قاموس، نطق، ترديد، فيديوهات، وخطة يومية.',
