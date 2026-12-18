@@ -168,6 +168,7 @@
     speak(){
       return `<h1 class="pgh">التحدث</h1>
         <p class="muted">جملة واحدة في المرة: اسمع الأصل، سجّل، وسمع الاتنين ورا بعض.</p>
+        <div class="chips" id="splevel"><button class="chip on" data-l="">الكل</button><button class="chip" data-l="A1">A1</button><button class="chip" data-l="A2">A2</button><button class="chip" data-l="B1">B1</button><button class="chip" data-l="B2">B2</button><button class="chip" data-l="C1">C1</button></div>
         <div class="pbox">
           <div class="sen en" id="sen">—</div><div class="senar" id="senar"></div>
           <div class="pctl"><button class="btn ghost" id="snext">جملة تانية</button><button class="btn ghost" id="sorig">اسمع الأصل</button></div>
@@ -418,10 +419,20 @@
 
   async function initSpeak(){
     const list = await words();
-    const withEx = list.filter(w => (w.ex || []).length);
-    let cur = withEx[Math.floor(Math.random() * withEx.length)];
+    let level = '';
+    let pool = list.filter(w => (w.ex || []).length);
+    const withEx = () => pool;
+    qa('#splevel .chip').forEach(b => b.onclick = () => {
+      level = b.dataset.l;
+      qa('#splevel .chip').forEach(x => x.classList.toggle('on', x === b));
+      pool = list.filter(w => (w.ex || []).length && (!level || String(w.level || '').toUpperCase() === level));
+      if(!pool.length){ pool = list.filter(w => (w.ex || []).length); }
+      cur = pool[Math.floor(Math.random() * pool.length)]; idx = 0; paint();
+    });
+    let cur = pool[Math.floor(Math.random() * pool.length)];
     let idx = 0;
     const paint = () => {
+      if(!cur) return;
       const e = (cur.ex || [])[0] || {src:'', ar:''};
       q('#sen').textContent = e.src; q('#senar').textContent = e.ar || '';
       q('#recwrap').innerHTML = ''; recorder(q('#recwrap'), e.src);
@@ -429,24 +440,48 @@
     q('#sorig').onclick = () => say(q('#sen').textContent);
     q('#snext').onclick = () => {
       if(idx + 1 < (cur.ex || []).length){ idx++; }
-      else { cur = withEx[Math.floor(Math.random() * withEx.length)]; idx = 0; }
+      else { cur = pool[Math.floor(Math.random() * pool.length)]; idx = 0; }
       paint();
     };
     paint();
   }
 
-  /* one recorder used everywhere: record, then hear the original and your take */
+  /* one recorder used everywhere: record with a level meter, then hear the original
+     and your take back to back */
   function recorder(host, text){
+    const words = String(text || '').split(/\s+/).filter(Boolean).length;
+    const maxMs = Math.max(4000, words * 700 + 2500);
     host.innerHTML = `<div class="recbar">
       <button class="btn primary micbtn" id="recbtn">سجّل</button>
       <button class="btn ghost small" id="cmpbtn" hidden>قارن: الأصل ← صوتي</button>
-      <span class="muted small" id="recmsg"></span></div>`;
-    let stream = null, rec = null, chunks = [], url = null;
+      <span class="muted small" id="recmsg"></span></div>
+      <div class="meterwrap" hidden><div class="meter"><i id="meterbar"></i></div><span class="mtimer en" id="mtimer">0.0s</span></div>`;
+    let stream = null, rec = null, chunks = [], url = null, ac = null, raf = 0, t0 = 0, auto = 0;
     const btn = host.querySelector('#recbtn'), cmp = host.querySelector('#cmpbtn'), msg = host.querySelector('#recmsg');
+    const wrap = host.querySelector('.meterwrap'), bar = host.querySelector('#meterbar'), timer = host.querySelector('#mtimer');
+
+    function stopMeter(){
+      cancelAnimationFrame(raf); raf = 0;
+      if(ac){ try{ ac.close(); }catch(e){} ac = null; }
+      wrap.hidden = true;
+    }
+    function tick(){
+      const el = (Date.now() - t0) / 1000;
+      timer.textContent = el.toFixed(1) + 's';
+      raf = requestAnimationFrame(tick);
+    }
+    function meter(){
+      if(!ac) return;
+      const data = new Uint8Array(ac.analyser.fftSize);
+      ac.analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for(let i = 0; i < data.length; i++){ const v = (data[i] - 128) / 128; sum += v * v; }
+      const rms = Math.sqrt(sum / data.length);
+      bar.style.width = Math.min(100, Math.round(rms * 220)) + '%';
+      raf = requestAnimationFrame(meter);
+    }
     btn.onclick = async () => {
-      if(rec){
-        rec.stop(); btn.textContent = 'سجّل'; btn.classList.remove('rec'); return;
-      }
+      if(rec){ rec.stop(); return; }
       try{
         stream = stream || await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
       }catch(e){ msg.textContent = 'الميكروفون مش متاح. اسمح للمتصفح يستخدمه.'; return; }
@@ -454,24 +489,36 @@
         chunks = []; rec = new MediaRecorder(stream);
         rec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
         rec.onstop = () => {
-          rec = null;
+          rec = null; clearTimeout(auto); stopMeter();
           const blob = new Blob(chunks, {type: 'audio/webm'});
           if(url) URL.revokeObjectURL(url);
           url = URL.createObjectURL(blob);
+          btn.textContent = 'سجّل'; btn.classList.remove('rec');
           cmp.hidden = false; msg.textContent = 'اتسجل. اسمع الأصل وبعدين صوتك.';
           ACC.addXp(3);
         };
-        rec.start(); btn.textContent = 'وقف'; btn.classList.add('rec'); msg.textContent = 'بيسجل…';
+        rec.start();
+        btn.textContent = 'وقف'; btn.classList.add('rec'); msg.textContent = 'بيسجل…';
+        wrap.hidden = false; t0 = Date.now();
+        try{
+          ac = new (window.AudioContext || window.webkitAudioContext)();
+          const src = ac.createMediaStreamSource(stream);
+          ac.analyser = ac.createAnalyser(); ac.analyser.fftSize = 1024;
+          src.connect(ac.analyser);
+          meter(); tick();
+        }catch(e){ tick(); }
+        auto = setTimeout(() => { if(rec) rec.stop(); }, maxMs);
       }catch(e){ msg.textContent = 'التسجيل مش شغال في المتصفح ده.'; }
     };
     cmp.onclick = async () => {
       if(!url) return;
       cmp.disabled = true;
       say(text);
-      await new Promise(r => setTimeout(r, Math.min(6000, Math.max(1200, text.split(/\s+/).length * 420))));
-      const a = new Audio(url); a.play();
+      await new Promise(r => setTimeout(r, Math.min(9000, Math.max(1200, words * 480))));
+      const a = new Audio(url);
+      a.play();
       a.onended = () => { cmp.disabled = false; };
-      setTimeout(() => { cmp.disabled = false; }, 8000);
+      setTimeout(() => { cmp.disabled = false; }, 12000);
     };
   }
 
