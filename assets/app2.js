@@ -719,7 +719,7 @@
       const week = Math.floor(i / 7);
       const items = [];
       const nWords = Math.max(3, Math.min(20, Math.round(minsPerDay / 5)));
-      items.push({t:'words', n:nWords, label:'كلمات جديدة: ' + nWords});
+      items.push({t:'words', n:nWords, label:'كلمات جديدة: ' + AR(nWords)});
       if(i % 2 === 0) items.push({t:'video', label:'فيديو: جملة جملة'});
       if(i % 3 === 0) items.push({t:'read', label:'نص قراءة قصير'});
       if(minsPerDay >= 30) items.push({t:'listen', label:'استماع ١٠ دقايق'});
@@ -808,7 +808,7 @@
     const n = doneSet.size, total = p.tasks.length;
     const end = new Date(start.getTime() + (total - 1) * 86400000);
     host.innerHTML = `<div class="planhead">
-        <div><b>${p.cfg.from} ← ${p.cfg.to}</b><span>${AR(total)} يوم · ${AR(p.minsPerDay)} دقيقة في اليوم · تخلص ${fmtDate(end)}</span></div>
+        <div><b>${p.cfg.from} ← ${p.cfg.to}</b><span><span class="iso">مدة الخطة ${AR(total)} يوم</span> · <span class="iso">${AR(p.minsPerDay)} دقيقة في اليوم</span> · <span class="iso">تخلص ${fmtDate(end)}</span></span></div>
         <button class="btn ghost small" id="pl_reset">خطة جديدة</button></div>
       <div class="planbar"><i style="width:${(n / total * 100).toFixed(1)}%"></i></div>
       <p class="muted small">${AR(n)} من ${AR(total)} يوم خلصت</p>
