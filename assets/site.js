@@ -46,7 +46,8 @@
     const links = (NAV[LANG] || []).slice(0, 5).map(([f, label]) => `<a href="${P}${f}">${label}</a>`).join('') +
       `<a href="${LANG ? '../about.html' : 'about.html'}">عن الموقع</a>`;
     return `<footer class="site"><div class="wrap row">
-      <div>© <span id="year" class="en">2026</span> <span class="en" style="font-weight:700">Ahmed Abdel Fattah</span> — كل الحقوق محفوظة.</div>
+      <div>© <span id="year" class="en">2026</span> <span class="en" style="font-weight:700">Ahmed Abdel Fattah</span> — كل الحقوق محفوظة.<br>
+      <a class="en" href="https://wa.me/201228124879" target="_blank" rel="noopener" style="color:inherit">+20 122 812 4879</a> · <a href="https://wa.me/201228124879" target="_blank" rel="noopener">واتساب</a></div>
       <div class="fl">${links}</div></div></footer>`;
   }
   function paint(){
