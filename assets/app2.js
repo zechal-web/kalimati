@@ -7,20 +7,30 @@
   const qa = s => [...document.querySelectorAll(s)];
   const AR = n => String(n == null ? 0 : n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let WORDS = null, DATA = null;
-
-  async function words(){
-    if(WORDS) return WORDS;
-    const levels = ['a1','a2','b1','b2','c1'];
-    const sets = await Promise.all(levels.map(l => fetch('data/' + l + '.json').then(r => r.json()).catch(() => [])));
-    WORDS = [];
-    sets.forEach((arr, i) => arr.forEach(w => WORDS.push(Object.assign({level: levels[i].toUpperCase()}, w))));
-    return WORDS;
+  let WORDS = {en: null, de: null}, DATA = null;
+  const EN_LEVELS = ['a1','a2','b1','b2','c1'];
+  const DE_LEVELS = ['de-a1','de-a2'];
+  function normalise(list, lang, level){
+    return list.map(w => ({
+      lang, level,
+      w: w.w, ipa: w.ipa || '', ar: w.ar || '', slug: w.slug,
+      art: w.art || '', pl: w.pl || '',
+      ex: (w.ex || []).map(e => ({src: e.en || e.de || '', ar: e.ar || ''})),
+      audio: lang === 'de' ? 'audio/' + level + '/' + w.slug : ''
+    }));
   }
-  async function data(){
-    if(DATA) return DATA;
-    DATA = await fetch('data/data.js').then(() => window.DATA || {}).catch(() => ({}));
-    return DATA;
+  async function loadLang(lang){
+    if(WORDS[lang]) return WORDS[lang];
+    const levels = lang === 'de' ? DE_LEVELS : EN_LEVELS;
+    const sets = await Promise.all(levels.map(l => fetch('data/' + l + '.json').then(r => r.json()).catch(() => [])));
+    const out = [];
+    sets.forEach((arr, i) => out.push(...normalise(arr, lang, levels[i])));
+    WORDS[lang] = out;
+    return out;
+  }
+  async function words(lang){
+    lang = lang || (window.SITE_LANG === 'de' ? 'de' : 'en');
+    return loadLang(lang);
   }
   function say(text, lang){
     try{
@@ -33,21 +43,29 @@
   A2.say = say;
 
   /* ---------- dictionary ---------- */
-  function findWords(term, limit){
+  /* search the whole set: the word, its meaning, and inside the example sentences */
+  function findWords(list, term, limit){
     const t = String(term || '').trim().toLowerCase();
     if(!t) return [];
-    return WORDS.filter(w => w.w.toLowerCase() === t).concat(
-      WORDS.filter(w => w.w.toLowerCase() !== t && (w.w.toLowerCase().startsWith(t) || (w.ar || '').includes(t)))
-    ).slice(0, limit || 12);
+    const exact = [], starts = [], meaning = [], inside = [];
+    for(const w of list){
+      const lw = w.w.toLowerCase();
+      if(lw === t) exact.push(w);
+      else if(lw.startsWith(t)) starts.push(w);
+      else if((w.ar || '').toLowerCase().includes(t)) meaning.push(w);
+      else if((w.ex || []).some(e => (e.src || '').toLowerCase().includes(t) || (e.ar || '').includes(t))) inside.push(w);
+    }
+    return exact.concat(starts, meaning, inside).slice(0, limit || 12);
   }
   function wordCard(w, opts){
-    const ex = (w.ex || []).slice(0, 2).map(e => `<li><span class="en">${esc(e.en)}</span><span class="ar">${esc(e.ar)}</span></li>`).join('');
+    const ex = (w.ex || []).slice(0, 2).map((e, i) => `<li><span class="en">${esc(e.src)}</span><span class="ar">${esc(e.ar)}</span></li>`).join('');
+    const head = w.art ? (w.art + ' ' + w.w) : w.w;
     return `<div class="wcard">
       <div class="whead">
-        <button class="wplay" data-say="${esc(w.w)}" aria-label="نطق">🔊</button>
-        <div class="wmain"><div class="wtitle en">${esc(w.w)}</div>
-          <div class="wmeta"><span class="en">${esc(w.ipa || '')}</span><span class="lv">${esc(w.level || '')}</span></div></div>
-        ${opts && opts.save === false ? '' : `<button class="wsave" data-save="${esc(w.slug)}" aria-label="احفظ الكلمة">＋</button>`}
+        <button class="wplay" data-say="${esc(w.w)}" data-audio="${esc(w.audio || '')}" data-lang="${esc(w.lang)}" aria-label="نطق">🔊</button>
+        <div class="wmain"><div class="wtitle en">${esc(head)}</div>
+          <div class="wmeta"><span class="en">${esc(w.ipa || '')}</span><span class="lv">${esc((w.lang === 'de' ? 'DE ' : '') + (w.level || '').replace('de-','').toUpperCase())}</span>${w.pl ? `<span class="pl">جمع: ${esc(w.pl)}</span>` : ''}</div></div>
+        ${opts && opts.save === false ? '' : `<button class="wsave" data-save="${esc(w.slug)}" data-lang="${esc(w.lang)}" aria-label="احفظ الكلمة">＋</button>`}
       </div>
       <div class="wmean">${esc(w.ar || '')}</div>
       ${ex ? `<ul class="wex">${ex}</ul>` : ''}
@@ -55,14 +73,24 @@
   }
   A2.wordCard = wordCard;
 
+  /* play the recording when we have one, otherwise the browser voice */
+  function playWord(btn){
+    const file = btn.dataset.audio;
+    const speak = () => say(btn.dataset.say, btn.dataset.lang === 'de' ? 'de-DE' : 'en-US');
+    if(!file){ speak(); return; }
+    const a = new Audio(file);
+    a.onerror = speak;
+    a.play().catch(speak);
+  }
+
   function bindWords(root){
-    qa('button[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+    qa('button[data-say]').forEach(b => b.onclick = () => playWord(b));
     qa('button[data-save]').forEach(b => b.onclick = async () => {
-      const all = await words();
-      const w = all.find(x => x.slug === b.dataset.save); if(!w) return;
+      const list = await words(b.dataset.lang || undefined);
+      const w = list.find(x => x.slug === b.dataset.save); if(!w) return;
       const saved = ACC.get('saved', []) || [];
-      if(!saved.some(x => x.slug === w.slug)){ saved.push({slug: w.slug, w: w.w, ar: w.ar, ipa: w.ipa, level: w.level}); ACC.set('saved', saved); ACC.addXp(5); b.textContent = '✓'; }
-      else { b.textContent = '✓'; }
+      if(!saved.some(x => x.slug === w.slug && x.lang === w.lang)){ saved.push({slug: w.slug, w: w.w, ar: w.ar, ipa: w.ipa, level: w.level, lang: w.lang}); ACC.set('saved', saved); ACC.addXp(5); }
+      b.textContent = '✓';
       if(root) paintStrip();
     });
   }
@@ -86,6 +114,7 @@
       return `<section class="hero2">
         <h1>اتكلم إنجليزي بجد</h1>
         <p class="muted">دوّر على أي كلمة، اسمع نطقها، واحفظها في كلماتك. كل حاجة بالعربي وبالمصري.</p>
+        <div class="chips" id="dictlang"><button class="chip on" data-l="en">إنجليزي</button><button class="chip" data-l="de">ألماني</button></div>
         <form class="dictbox" id="dictform">
           <input id="dictq" type="search" placeholder="اكتب كلمة إنجليزي أو معناها بالمصري" autocomplete="off" aria-label="بحث في القاموس">
           <button class="btn primary" type="submit">دوّر</button>
@@ -102,6 +131,7 @@
     },
     dict(){
       return `<h1 class="pgh">القاموس</h1>
+        <div class="chips" id="dictlang"><button class="chip on" data-l="en">إنجليزي</button><button class="chip" data-l="de">ألماني</button></div>
         <form class="dictbox" id="dictform"><input id="dictq" type="search" placeholder="كلمة إنجليزي أو معناها" autocomplete="off" aria-label="بحث"><button class="btn primary" type="submit">دوّر</button></form>
         <div class="dictout" id="dictout"></div>
         <div class="credit">الترجمة الآلية من <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a></div>`;
@@ -219,16 +249,31 @@
   function initDict(){
     const f = q('#dictform'), i = q('#dictq'), out = q('#dictout');
     if(!f) return;
+    const langBox = q('#dictlang');
+    let lang = window.SITE_LANG === 'de' ? 'de' : 'en';
+    if(langBox){
+      qa('#dictlang .chip').forEach(b => b.onclick = () => {
+        lang = b.dataset.l;
+        qa('#dictlang .chip').forEach(x => x.classList.toggle('on', x === b));
+        i.value = '';
+        out.innerHTML = '';
+        words(lang).then(list => { out.innerHTML = `<p class="muted small">${AR(list.length)} كلمة في القاموس ${lang === 'de' ? 'الألماني' : 'الإنجليزي'} — اكتب كلمة، أو معناها بالمصري، أو جزء من جملة.</p>`; });
+      });
+    }
     async function run(){
-      await words();
-      const res = findWords(i.value, 10);
-      out.innerHTML = res.length ? res.map(w => wordCard(w)).join('') :
-        `<p class="muted">مفيش كلمة بالشكل ده في القاموس. جرّب كلمة تانية، أو <a href="translate.html">ترجم جملة</a>.</p>`;
+      const list = await words(lang);
+      const term = i.value;
+      const res = findWords(list, term, 12);
+      if(!term.trim()){ out.innerHTML = `<p class="muted small">${AR(list.length)} كلمة في القاموس ${lang === 'de' ? 'الألماني' : 'الإنجليزي'}. اكتب كلمة أو معناها أو جزء من جملة.</p>`; return; }
+      out.innerHTML = res.length ? `<p class="muted small">${AR(res.length)} نتيجة</p>` + res.map(w => wordCard(w)).join('') :
+        `<p class="muted">مفيش نتيجة لـ «${esc(term)}» في القاموس ${lang === 'de' ? 'الألماني' : 'الإنجليزي'}. جرّب كلمة تانية، أو <a href="translate.html">ترجم جملة</a>.</p>`;
       bindWords(out);
       ACC.touch();
     }
     f.onsubmit = e => { e.preventDefault(); run(); };
-    if(i.value) run();
+    words(lang).then(list => {
+      if(!i.value) out.innerHTML = `<p class="muted small">${AR(list.length)} كلمة في القاموس ${lang === 'de' ? 'الألماني' : 'الإنجليزي'} — اكتب كلمة، أو معناها بالمصري، أو جزء من جملة.</p>`;
+    });
   }
 
   async function initTranslate(){
@@ -257,7 +302,7 @@
     const out = q('#myout');
     const saved = ACC.get('saved', []) || [];
     if(!saved.length){ out.innerHTML = '<p class="muted">لسه مفيش كلمات. افتح <a href="dict.html">القاموس</a> واضغط ＋ على أي كلمة.</p>'; return; }
-    out.innerHTML = saved.map(w => `<div class="wcard"><div class="whead"><button class="wplay" data-say="${esc(w.w)}">🔊</button>
+    out.innerHTML = saved.map(w => `<div class="wcard"><div class="whead"><button class="wplay" data-say="${esc(w.w)}" data-audio="${esc(w.lang === 'de' ? 'audio/' + (w.level||'') + '/' + w.slug : '')}" data-lang="${esc(w.lang || 'en')}">🔊</button>
       <div class="wmain"><div class="wtitle en">${esc(w.w)}</div><div class="wmeta"><span class="en">${esc(w.ipa||'')}</span><span class="lv">${esc(w.level||'')}</span></div></div>
       <button class="wsave" data-del="${esc(w.slug)}">✕</button></div><div class="wmean">${esc(w.ar||'')}</div></div>`).join('');
     bindWords(out);
