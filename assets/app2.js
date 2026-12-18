@@ -109,14 +109,16 @@
   }
 
   /* ---------- pages ---------- */
+  const dictChips = () =>
+    `<div class="chips" id="dictlang"><button class="chip ${IS_DE ? '' : 'on'}" data-l="en">إنجليزي</button><button class="chip ${IS_DE ? 'on' : ''}" data-l="de">ألماني</button></div>`;
   const PAGES = {
     home(){
       return `<section class="hero2">
-        <h1>اتكلم إنجليزي بجد</h1>
+        <h1>${IS_DE ? 'اتكلم ألماني بجد' : 'اتكلم إنجليزي بجد'}</h1>
         <p class="muted">دوّر على أي كلمة، اسمع نطقها، واحفظها في كلماتك. كل حاجة بالعربي وبالمصري.</p>
-        <div class="chips" id="dictlang"><button class="chip on" data-l="en">إنجليزي</button><button class="chip" data-l="de">ألماني</button></div>
+        ${dictChips()}
         <form class="dictbox" id="dictform">
-          <input id="dictq" type="search" placeholder="اكتب كلمة إنجليزي أو معناها بالمصري" autocomplete="off" aria-label="بحث في القاموس">
+          <input id="dictq" type="search" placeholder="${IS_DE ? 'اكتب كلمة ألماني أو معناها بالمصري' : 'اكتب كلمة إنجليزي أو معناها بالمصري'}" autocomplete="off" aria-label="بحث في القاموس">
           <button class="btn primary" type="submit">دوّر</button>
         </form>
         <div class="dictout" id="dictout"></div>
@@ -126,15 +128,15 @@
       <div class="qgrid">
         <a class="qcard" href="speak.html"><b>اتكلم</b><span>سجّل صوتك وقارنه بالأصل</span></a>
         <a class="qcard" href="plan.html"><b>خطتي الأسبوعية</b><span>٧ أيام بمهام صغيرة</span></a>
-        <a class="qcard" href="dict.html"><b>القاموس</b><span>٤٧١٣ كلمة بالمصري</span></a>
+        <a class="qcard" href="dict.html"><b>القاموس</b><span>${IS_DE ? '٩٣٥ كلمة بالمصري' : '٤٧١٣ كلمة بالمصري'}</span></a>
         <a class="qcard" href="videos.html"><b>فيديوهات</b><span>جملة جملة بترجمة</span></a>
       </div>
       <div id="homeplan"></div>`;
     },
     dict(){
       return `<h1 class="pgh">القاموس</h1>
-        <div class="chips" id="dictlang"><button class="chip on" data-l="en">إنجليزي</button><button class="chip" data-l="de">ألماني</button></div>
-        <form class="dictbox" id="dictform"><input id="dictq" type="search" placeholder="كلمة إنجليزي أو معناها" autocomplete="off" aria-label="بحث"><button class="btn primary" type="submit">دوّر</button></form>
+        ${dictChips()}
+        <form class="dictbox" id="dictform"><input id="dictq" type="search" placeholder="${IS_DE ? 'كلمة ألماني أو معناها' : 'كلمة إنجليزي أو معناها'}" autocomplete="off" aria-label="بحث"><button class="btn primary" type="submit">دوّر</button></form>
         <div class="dictout" id="dictout"></div>
         <div class="credit">الترجمة الآلية من <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a></div>`;
     },
@@ -143,7 +145,7 @@
         <p class="muted">اكتب كلمة أو جملة. لو عندنا في القاموس هتلاقيها بالمعنى والأمثلة والصوت، ولو مش عندنا بتتترجم لايف.</p>
         <div class="trbox">
           <textarea id="trin" rows="4" placeholder="اكتب هنا…"></textarea>
-          <div class="trrow"><button class="chip on" id="tren">إنجليزي ← عربي</button><button class="chip" id="trar">عربي ← إنجليزي</button></div>
+          <div class="trrow"><button class="chip on" id="tren">${IS_DE ? 'ألماني ← عربي' : 'إنجليزي ← عربي'}</button><button class="chip" id="trar">${IS_DE ? 'عربي ← ألماني' : 'عربي ← إنجليزي'}</button></div>
           <button class="btn primary" id="trgo" style="width:100%">ترجم</button>
         </div>
         <div id="trdict"></div>
@@ -168,7 +170,7 @@
     speak(){
       return `<h1 class="pgh">التحدث</h1>
         <p class="muted">جملة واحدة في المرة: اسمع الأصل، سجّل، وسمع الاتنين ورا بعض.</p>
-        <div class="chips" id="splevel"><button class="chip on" data-l="">الكل</button><button class="chip" data-l="A1">A1</button><button class="chip" data-l="A2">A2</button><button class="chip" data-l="B1">B1</button><button class="chip" data-l="B2">B2</button><button class="chip" data-l="C1">C1</button></div>
+        <div class="chips" id="splevel"><button class="chip on" data-l="">الكل</button>${(IS_DE ? ['A1','A2'] : ['A1','A2','B1','B2','C1']).map(l => `<button class="chip" data-l="${l}">${l}</button>`).join('')}</div>
         <div class="pbox">
           <div class="sen en" id="sen">—</div><div class="senar" id="senar"></div>
           <div class="pctl"><button class="btn ghost" id="snext">جملة تانية</button><button class="btn ghost" id="sorig">اسمع الأصل</button></div>
@@ -178,7 +180,7 @@
     write(){
       return `<h1 class="pgh">الكتابة</h1><p class="muted">اكتب ٥ جمل كل يوم عن الموضوع اللي قدامك. الكلام بيتحفظ في ملفك.</p>
         <div class="card"><div class="prompt" id="prompt">—</div><button class="btn ghost small" id="newprompt">موضوع تاني</button>
-        <textarea id="wtext" rows="8" placeholder="اكتب هنا بالإنجليزي…"></textarea>
+        <textarea id="wtext" rows="8" placeholder="${IS_DE ? 'اكتب هنا بالألماني…' : 'اكتب هنا بالإنجليزي…'}"></textarea>
         <div class="wrow"><span class="muted small" id="wcount">٠ كلمة</span><button class="btn primary small" id="wsave">احفظ</button></div></div>
         <div id="wlist"></div>`;
     },
@@ -302,9 +304,9 @@
   }
 
   async function initTranslate(){
-    let dir = 'en';
+    let dir = L1;
     const inp = q('#trin'), out = q('#trout'), dbox = q('#trdict');
-    q('#tren').onclick = () => { dir = 'en'; q('#tren').classList.add('on'); q('#trar').classList.remove('on'); };
+    q('#tren').onclick = () => { dir = L1; q('#tren').classList.add('on'); q('#trar').classList.remove('on'); };
     q('#trar').onclick = () => { dir = 'ar'; q('#trar').classList.add('on'); q('#tren').classList.remove('on'); };
 
     /* step 1 — the dictionary, on this device, no request leaves the page */
@@ -312,8 +314,8 @@
       const txt = (inp.value || '').trim();
       out.innerHTML = '';
       if(!txt){ dbox.innerHTML = '<p class="muted">اكتب حاجة الأول.</p>'; return; }
-      const srcLang = dir === 'en' ? 'en' : 'ar';
-      const own = await words(srcLang === 'ar' ? 'en' : srcLang);
+      const srcLang = dir === L1 ? L1 : 'ar';
+      const own = await words(srcLang === 'ar' ? L1 : srcLang);
       const hit = findWords(own, txt, 4);
       if(hit.length){
         dbox.innerHTML = `<div class="trsec"><span class="tagtag">من القاموس — على جهازك، من غير أي إرسال</span>` + hit.map(w => wordCard(w)).join('') + '</div>';
@@ -333,7 +335,7 @@
       if(btn) btn.onclick = async () => {
         btn.disabled = true; btn.textContent = 'بيترجم…';
         const res = q('#trresult');
-        const pair = dir === 'en' ? 'en|ar' : 'ar|en';
+        const pair = dir === L1 ? L1 + '|ar' : 'ar|' + L1;
         try{
           const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(txt) + '&langpair=' + pair);
           const j = await r.json();
@@ -608,9 +610,13 @@
       `<details class="gr"><summary>${t}</summary><p>${e}</p></details>`).join('');
   }
 
-  const LEVELS = ['A0','A1','A2','B1','B2','C1','C2'];
+  const IS_DE = window.SITE_LANG === 'de';
+  /* the German section holds A1 and A2, so its plan speaks those two and nothing else */
+  const LEVELS = IS_DE ? ['A1','A2'] : ['A0','A1','A2','B1','B2','C1','C2'];
   /* hours of focused work a typical learner needs to move up one level */
-  const HOURS = {A0:40, A1:60, A2:90, B1:120, B2:150, C1:180};
+  const HOURS = IS_DE ? {A1:60, A2:90} : {A0:40, A1:60, A2:90, B1:120, B2:150, C1:180};
+  const PK = IS_DE ? 'de:' : '';   /* German plan and progress stay apart from the English ones */
+  const L1 = IS_DE ? 'de' : 'en';  /* the language this section teaches */
   const DAYS_IN = {d:1, m:30};
   const MIN_DAYS = 30;          /* his floor: a month */
   const COMFORT = 45;           /* minutes a day we think a person can hold */
@@ -646,8 +652,8 @@
     return {cfg, hours, minsPerDay, tasks};
   }
 
-  function planCfg(){ return ACC.get('planCfg', null); }
-  function planState(){ return ACC.get('plan', null); }
+  function planCfg(){ return ACC.get(PK + 'planCfg', null); }
+  function planState(){ return ACC.get(PK + 'plan', null); }
 
   function realistic(from, to, days){
     const hours = spanHours(from, to);
@@ -657,7 +663,7 @@
 
   function initPlan(){
     const selF = q('#pl_from'), selT = q('#pl_to');
-    selF.innerHTML = LEVELS.slice(0, 6).map(l => `<option value="${l}">${l}</option>`).join('');
+    selF.innerHTML = LEVELS.slice(0, -1).map(l => `<option value="${l}">${l}</option>`).join('');
     selT.innerHTML = LEVELS.slice(1).map(l => `<option value="${l}">${l}</option>`).join('');
     const saved = planCfg();
     if(saved){
@@ -698,8 +704,8 @@
 
   function savePlan(cfg){
     const p = buildPlan(Object.assign({start: new Date().toISOString()}, cfg));
-    ACC.set('planCfg', cfg);
-    ACC.set('plan', {p, done: [], made: new Date().toISOString()});
+    ACC.set(PK + 'planCfg', cfg);
+    ACC.set(PK + 'plan', {p, done: [], made: new Date().toISOString()});
     ACC.set('last', 'عملت خطة ' + cfg.days + ' يوم');
     renderPlan();
   }
@@ -729,12 +735,12 @@
       <p class="muted small">${AR(n)} من ${AR(total)} يوم خلصت</p>
       <div class="pdlist">${rows}</div>`;
     const reset = q('#pl_reset');
-    if(reset) reset.onclick = () => { ACC.set('plan', null); ACC.set('planCfg', null); renderPlan(); };
+    if(reset) reset.onclick = () => { ACC.set(PK + 'plan', null); ACC.set(PK + 'planCfg', null); renderPlan(); };
     qa('.pday').forEach(el => el.onclick = () => {
       const k = Number(el.dataset.day);
       const cur = planState(); const set = new Set(cur.done || []);
       if(set.has(k)) set.delete(k); else { set.add(k); ACC.addXp(10); }
-      cur.done = [...set]; ACC.set('plan', cur); renderPlan(); paintStrip();
+      cur.done = [...set]; ACC.set(PK + 'plan', cur); renderPlan(); paintStrip();
     });
   }
 

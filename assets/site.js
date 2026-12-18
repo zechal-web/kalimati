@@ -10,12 +10,15 @@
          ['grammar.html','القواعد'],['write.html','الكتابة'],['mywords.html','كلماتي'],['dict.html','القاموس'],
          ['pronounce.html','نطق الكلمات'],['chat.html','الشات'],['translate.html','الترجمة'],['settings.html','الإعدادات'],['howto.html','كيف أستخدم الموقع']],
 
-    de: [['index.html','الرئيسية'],['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],
-         ['shadow.html','الترديد'],['videos.html','فيديوهات'],['tests.html','الاختبارات']]
+    de: [['index.html','الرئيسية'],['plan.html','خطتي'],['progress.html','تقدمي'],['achievements.html','إنجازاتي'],
+         ['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],['shadow.html','الترديد'],
+         ['videos.html','فيديوهات'],['tests.html','الاختبارات'],['dict.html','القاموس'],['speak.html','التحدث'],
+         ['pronounce.html','نطق الكلمات'],['mywords.html','كلماتي'],['translate.html','الترجمة'],
+         ['settings.html','الإعدادات'],['howto.html','كيف أستخدم الموقع']]
   };
   const DEV = {
     en: 'قسم الإنجليزي: A1 لحد C1 — قاموس، نطق، ترديد، فيديوهات، وخطة يومية.',
-    de: 'قسم الألماني: A1 و A2 (935 كلمة) — أدوات، ألعاب، ترديد، واختبارات.'
+    de: 'قسم الألماني: A1 و A2 (935 كلمة) — خطة، قاموس، نطق، ترديد، ألعاب، واختبارات.'
   };
   const page = (location.pathname.split('/').pop() || 'index.html');
   const other = LANG === 'en' ? 'de' : 'en';
