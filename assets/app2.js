@@ -230,7 +230,7 @@
   async function boot(){
     const page = document.body.dataset.page || 'home';
     const host = q('#page');
-    if(host && PAGES[page]) host.innerHTML = PAGES[page];
+    if(host && PAGES[page]) host.innerHTML = PAGES[page]();
     paintStrip();
     if(page === 'home' || page === 'dict') initDict();
     if(page === 'translate') initTranslate();
@@ -339,8 +339,8 @@
   }
 
   async function initPronounce(){
-    await words();
-    const pick = () => WORDS[Math.floor(Math.random() * WORDS.length)];
+    const list = await words();
+    const pick = () => list[Math.floor(Math.random() * list.length)];
     let cur = pick();
     const paint = () => { q('#pword').textContent = cur.w; q('#pword').dataset.ipa = cur.ipa || ''; q('#recwrap').innerHTML = ''; recorder(q('#recwrap'), cur.w); };
     q('#psay').onclick = () => say(cur.w);
@@ -349,8 +349,8 @@
   }
 
   async function initSpeak(){
-    await words();
-    const withEx = WORDS.filter(w => (w.ex || []).length);
+    const list = await words();
+    const withEx = list.filter(w => (w.ex || []).length);
     let cur = withEx[Math.floor(Math.random() * withEx.length)];
     let idx = 0;
     const paint = () => {
