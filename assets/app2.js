@@ -51,7 +51,7 @@
     if(!pfx) return;
     (root || document).querySelectorAll('a[href]').forEach(a => {
       const h = a.getAttribute('href');
-      if(!h || /^(https?:|mailto:|tel:|#|\/)/.test(h) || h.indexOf(pfx) === 0) return;
+      if(!h || a.hasAttribute('data-abs') || /^(https?:|mailto:|tel:|#|\/)/.test(h) || h.indexOf(pfx) === 0) return;
       a.setAttribute('href', pfx + h);
     });
   }
@@ -102,31 +102,32 @@
   function wordCard(w, opts){
     const ex = (w.ex || []).slice(0, 2).map((e, i) => `<li><span class="en">${esc(e.src)}</span><span class="ar">${esc(e.ar)}</span></li>`).join('');
     const head = w.art ? (w.art + ' ' + w.w) : w.w;
+    /* the card stays one line high by default: word, phonetic, meaning, sound.
+       the sentences and the save button are one tap away behind the + */
     return `<div class="wcard">
       <div class="whead">
         <button class="wplay" data-say="${esc(w.w)}" data-audio="${esc(w.audio || '')}" data-lang="${esc(w.lang)}" aria-label="نطق">🔊</button>
         <div class="wmain"><div class="wtitle en">${esc(head)}</div>
-          <div class="wmeta"><span class="en">${esc(w.ipa || '')}</span><span class="lv">${esc((w.lang === 'de' ? 'DE ' : '') + (w.level || '').replace('de-','').toUpperCase())}</span>${w.pl ? `<span class="pl">جمع: ${esc(w.pl)}</span>` : ''}</div></div>
-        ${opts && opts.save === false ? '' : `<button class="wsave" data-save="${esc(w.slug)}" data-lang="${esc(w.lang)}" aria-label="احفظ الكلمة">＋</button>`}
+          <div class="wmeta"><span class="en">${esc(w.ipa || '')}</span><span class="lv">${esc((w.lang === 'de' ? 'DE ' : '') + (w.level || '').replace('de-','').toUpperCase())}</span></div></div>
+        <button class="wexp" aria-label="أمثلة" aria-expanded="false">＋</button>
       </div>
       <div class="wmean">${esc(w.ar || '')}</div>
-      ${ex ? `<ul class="wex">${ex}</ul>` : ''}
+      <div class="wmore" hidden>
+        ${ex ? `<ul class="wex">${ex}</ul>` : '<p class="muted small" style="margin:8px 0 0">مفيش أمثلة للكلمة دي.</p>'}
+        ${w.pl ? `<p class="muted small" style="margin:6px 0 0">الجمع: ${esc(w.pl)}</p>` : ''}
+        ${opts && opts.save === false ? '' : `<button class="btn ghost small" style="margin-top:8px" data-save="${esc(w.slug)}" data-lang="${esc(w.lang)}">احفظ الكلمة</button>`}
+      </div>
     </div>`;
   }
-  A2.wordCard = wordCard;
-
-  /* play the recording when we have one, otherwise the browser voice */
-  function playWord(btn){
-    const file = btn.dataset.audio;
-    const speak = () => say(btn.dataset.say, btn.dataset.lang === 'de' ? 'de-DE' : 'en-US');
-    if(!file){ speak(); return; }
-    const a = new Audio(file);
-    a.onerror = speak;
-    a.play().catch(speak);
-  }
-
   function bindWords(root){
     qa('button[data-say]').forEach(b => b.onclick = () => playWord(b));
+    (root || document).querySelectorAll('.wexp').forEach(b => b.onclick = () => {
+      const card = b.closest('.wcard'); const more = card && card.querySelector('.wmore');
+      if(!more) return;
+      more.hidden = !more.hidden;
+      b.setAttribute('aria-expanded', String(!more.hidden));
+      b.textContent = more.hidden ? '＋' : '−';
+    });
     qa('button[data-save]').forEach(b => b.onclick = async () => {
       const list = await words(b.dataset.lang || undefined);
       const w = list.find(x => x.slug === b.dataset.save); if(!w) return;

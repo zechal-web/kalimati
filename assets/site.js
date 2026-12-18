@@ -46,6 +46,9 @@
   }
 
   const page = (location.pathname.split('/').pop() || 'index.html');
+  /* about.html sits at the site root; resolve it against the real base so it works
+     from a section folder too, and mark it so the link fixer leaves it alone */
+  const ABOUT = (() => { try{ return new URL('about.html', document.baseURI).href; }catch(e){ return 'about.html'; } })();
   const other = LANG === 'en' ? 'de' : 'en';
   const has = (lang, f) => (NAV[lang] || []).some(([x]) => x === f);
   const switchTo = has(other, page) ? other + '/' + page : other + '/index.html';
@@ -54,15 +57,15 @@
     const brand = LANG ? P + 'index.html' : 'index.html';
     const items = (NAV[LANG] || []).map(([f, label]) =>
       `<a href="${P}${f}"${f === page ? ' class="active"' : ''}>${label}</a>`).join('') +
-      `<a href="${LANG ? '../about.html' : 'about.html'}"${page === 'about.html' ? ' class="active"' : ''}>عن الموقع</a>`;
+      `<a href="${ABOUT}" data-abs="1"${page === 'about.html' ? ' class="active"' : ''}>عن الموقع</a>`;
     const navHtml = LANG ? `<nav class="main">${items}</nav>` : '';
     const toEn = LANG === 'en' ? P + 'index.html' : (LANG === 'de' ? switchTo : 'en/index.html');
     const toDe = LANG === 'de' ? P + 'index.html' : (LANG === 'en' ? switchTo : 'de/index.html');
     const sw = `<span class="langsw" role="group" aria-label="اللغة">
       <a href="${toEn}" class="${LANG === 'en' ? 'on' : ''}">EN</a>
       <a href="${toDe}" class="${LANG === 'de' ? 'on' : ''}">DE</a></span>`;
-    return `<div class="devbar"><div class="wrap in"><span class="dot"></span><span class="pill">قيد التطوير</span>
-      <span>${DEV[LANG] || 'أكسنت — إنجليزي وألماني بالمصري.'}</span><a href="${LANG ? '../about.html' : 'about.html'}">اعرف أكتر ←</a></div></div>
+    return `<div class="devbar"><div class="wrap in">
+      <span>${DEV[LANG] || 'أكسنت — إنجليزي وألماني بالمصري.'}</span><a href="${ABOUT}" data-abs="1">اعرف أكتر ←</a></div></div>
     <header class="site"><div class="wrap bar">
       <a class="brand" href="${brand}"><span class="logo">أ</span> أكسنت</a>
       ${navHtml}
@@ -72,7 +75,7 @@
   }
   function ftr(){
     const links = (NAV[LANG] || []).slice(0, 5).map(([f, label]) => `<a href="${P}${f}">${label}</a>`).join('') +
-      `<a href="${LANG ? '../about.html' : 'about.html'}">عن الموقع</a>`;
+      `<a href="${ABOUT}" data-abs="1">عن الموقع</a>`;
     return `<footer class="site"><div class="wrap row">
       <div>© <span id="year" class="en">2026</span> <span class="en" style="font-weight:700">Ahmed Abdel Fattah</span> — كل الحقوق محفوظة.<br>
       <a class="en" href="https://wa.me/201228124879" target="_blank" rel="noopener" style="color:inherit">+20 122 812 4879</a> · <a href="https://wa.me/201228124879" target="_blank" rel="noopener">واتساب</a></div>
