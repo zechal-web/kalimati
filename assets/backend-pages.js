@@ -59,10 +59,12 @@
     const wrap = q('#chatwrap');
     if(!BK.configured()){ wrap.innerHTML = NOT_READY(window.__NOTREADY_SUBJECT || 'الشات'); return; }
     if(!BK.user()){ wrap.innerHTML = signInCard(); bindSignIn(chat); return; }
-    let lang = window.SITE_LANG === 'de' ? 'de' : 'en';
+    const isDE = window.SITE_LANG === 'de';
+    const CL = isDE ? ['A1','A2'] : LEVELS;   /* the German section has A1 and A2 only */
+    let lang = isDE ? 'de' : 'en';
     let level = 'A1';
-    wrap.innerHTML = `<div class="chips" id="chatlang"><button class="chip on" data-l="en">إنجليزي</button><button class="chip" data-l="de">ألماني</button></div>
-      <div class="chips" id="chatlevel">${LEVELS.map((l, i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-l="${l}">${l}</button>`).join('')}</div>
+    wrap.innerHTML = `<div class="chips" id="chatlang"><button class="chip ${isDE ? '' : 'on'}" data-l="en">إنجليزي</button><button class="chip ${isDE ? 'on' : ''}" data-l="de">ألماني</button></div>
+      <div class="chips" id="chatlevel">${CL.map((l, i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-l="${l}">${l}</button>`).join('')}</div>
       <div class="chatbox"><div id="msgs" class="msgs">بيحمّل…</div>
       <textarea id="chattext" rows="2" placeholder="اكتب رسالتك…"></textarea>
       <button class="btn primary small" id="chatsend">ابعت</button></div>`;
