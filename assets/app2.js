@@ -128,7 +128,8 @@
         <a class="qcard" href="plan.html"><b>خطتي الأسبوعية</b><span>٧ أيام بمهام صغيرة</span></a>
         <a class="qcard" href="dict.html"><b>القاموس</b><span>٤٧١٣ كلمة بالمصري</span></a>
         <a class="qcard" href="videos.html"><b>فيديوهات</b><span>جملة جملة بترجمة</span></a>
-      </div>`;
+      </div>
+      <div id="homeplan"></div>`;
     },
     dict(){
       return `<h1 class="pgh">القاموس</h1>
@@ -238,6 +239,7 @@
     if(host && PAGES[page]) host.innerHTML = PAGES[page]();
     paintStrip();
     if(page === 'home' || page === 'dict') initDict();
+    if(page === 'home') homePlan();
     if(page === 'translate') initTranslate();
     if(page === 'mywords') await initMyWords();
     if(page === 'progress') await initProgress();
@@ -250,6 +252,22 @@
     if(page === 'plan') initPlan();
     if(page === 'howto') initProfiles();
     if(page === 'settings') initSettings();
+  }
+
+  function homePlan(){
+    const host = q('#homeplan'); if(!host) return;
+    const st = planState();
+    if(!st){ host.innerHTML = `<a class="qcard wide" href="plan.html"><b>لسه مفيش خطة</b><span>اختار مستواك واللي عايز توصله، وهنعملك خطة يوم بيوم</span></a>`; return; }
+    const start = new Date(st.p.cfg.start || Date.now());
+    const day = Math.min(st.p.tasks.length, Math.floor((Date.now() - start.getTime()) / 86400000) + 1);
+    const t = st.p.tasks[day - 1] || st.p.tasks[0];
+    const done = new Set(st.done || []).size;
+    host.innerHTML = `<div class="card homeplan">
+      <div class="hphead"><b>خطتي: ${st.p.cfg.from} ← ${st.p.cfg.to}</b><span>${AR(done)} / ${AR(st.p.tasks.length)} يوم</span></div>
+      <div class="planbar"><i style="width:${(done / st.p.tasks.length * 100).toFixed(1)}%"></i></div>
+      <div class="hptoday"><b>النهاردة — يوم ${AR(day)}</b><ul>${(t.items || []).map(i => `<li>${esc(i.label)}</li>`).join('')}</ul></div>
+      <a class="btn ghost small" href="plan.html" style="width:100%;margin-top:8px">افتح الخطة</a>
+    </div>`;
   }
 
   function initDict(){
@@ -302,6 +320,14 @@
         bindWords(dbox);
       }
 
+      /* a single word we already hold is answered by the dictionary alone */
+      const exactHit = hit.some(w => w.w.toLowerCase() === txt.toLowerCase());
+      if(exactHit && txt.split(/\s+/).length <= 2){
+        out.innerHTML = `<div class="trsec"><p class="muted small">النتيجة دي من قاموسنا، مش من خدمة ترجمة.</p></div>`;
+        ACC.addXp(1);
+        return;
+      }
+
       /* 2) then the live service for anything else, clearly marked */
       out.innerHTML = '<p class="muted small">بيترجم من الخدمة الحية…</p>';
       try{
@@ -337,6 +363,7 @@
   }
 
   async function initProgress(){
+    const planSt = planState();
     const out = q('#progout');
     const xp = ACC.get('xp', 0) || 0, st = ACC.streak();
     const saved = (ACC.get('saved', []) || []).length;
@@ -344,7 +371,17 @@
     const read = (ACC.get('read', []) || []).length;
     const tasks = (ACC.get('tasks', []) || []).length;
     const rows = [['XP', xp], ['أيام متواصلة', st], ['كلمات محفوظة', saved], ['جمل مكتوبة', writes], ['نصوص مقروءة', read], ['مهام خلصتها', tasks]];
+    let planHtml = '';
+    if(planSt){
+      const done = (planSt.done || []).length, total = planSt.p.tasks.length;
+      const start = new Date(planSt.p.cfg.start || Date.now());
+      const day = Math.min(total, Math.floor((Date.now() - start.getTime()) / 86400000) + 1);
+      planHtml = `<div class="card" style="margin-bottom:12px"><h3 style="margin-top:0">خطتي</h3>
+        <p class="muted small">${planSt.p.cfg.from} ← ${planSt.p.cfg.to} · النهاردة يوم ${AR(day)} من ${AR(total)} · ${AR(done)} يوم خلصت</p>
+        <div class="planbar"><i style="width:${(done/total*100).toFixed(1)}%"></i></div></div>`;
+    }
     out.innerHTML = `<div class="statgrid">${rows.map(([k,v]) => `<div class="stat"><b>${AR(v)}</b><span>${k}</span></div>`).join('')}</div>
+      ${planHtml}
       <div class="card"><h3>آخر حاجة عملتها</h3><p class="muted">${esc(ACC.get('last', 'لسه مفيش نشاط') || '')}</p></div>`;
   }
 
@@ -352,12 +389,19 @@
     const xp = ACC.get('xp', 0) || 0, st = ACC.streak();
     const saved = (ACC.get('saved', []) || []).length;
     const writes = (ACC.get('writes', []) || []).length;
+    const planDone = ((ACC.get('plan', null) || {}).done || []).length;
+    const readN = (ACC.get('read', []) || []).length;
     const list = [
       ['أول خطوة', xp >= 10, '١٠ XP'],
       ['مثابر', xp >= 200, '٢٠٠ XP'],
       ['مش بتنسى', st >= 3, '٣ أيام ورا بعض'],
+      ['أسبوع كامل', st >= 7, '٧ أيام ورا بعض'],
       ['جامع كلمات', saved >= 10, '١٠ كلمات محفوظة'],
-      ['كاتب', writes >= 5, '٥ جمل مكتوبة']
+      ['قاموس صغير', saved >= 50, '٥٠ كلمة محفوظة'],
+      ['كاتب', writes >= 5, '٥ جمل مكتوبة'],
+      ['قاري', readN >= 5, '٥ نصوص مقروءة'],
+      ['ملتزم بالخطة', planDone >= 7, '٧ أيام من خطتك'],
+      ['نص الخطة', planDone >= 15, '١٥ يوم من خطتك']
     ];
     q('#achout').innerHTML = `<div class="achgrid">${list.map(([n, ok, d]) => `<div class="ach ${ok?'on':''}"><b>${n}</b><span>${d}</span><i>${ok?'✓':'—'}</i></div>`).join('')}</div>`;
   }

@@ -527,3 +527,9 @@ header.site nav.main a{white-space:nowrap}
 .trsec{margin-top:14px}
 .tagtag{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:var(--sand);color:var(--ink2);margin-bottom:8px}
 .tagtag.live{background:var(--gold-soft);color:var(--gold)}
+.qcard.wide{grid-column:1/-1}
+.homeplan{margin-top:12px}
+.hphead{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.hphead span{color:var(--muted);font-size:12.5px}
+.hptoday{margin-top:10px;font-size:13px}
+.hptoday ul{margin:6px 0 0;padding-inline-start:16px;color:var(--ink2)}
