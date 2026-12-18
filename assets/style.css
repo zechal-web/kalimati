@@ -543,3 +543,4 @@ header.site nav.main a{white-space:nowrap}
 .msg b{font-size:13.5px}
 .msg p{margin:4px 0 0;font-size:14px;line-height:1.6}
 #chattext{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:var(--bg2);color:var(--ink);margin-bottom:8px}
+.livebox{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}

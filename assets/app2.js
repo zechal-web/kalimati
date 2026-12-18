@@ -120,7 +120,7 @@
           <button class="btn primary" type="submit">دوّر</button>
         </form>
         <div class="dictout" id="dictout"></div>
-        <div class="credit">الترجمة الآلية من <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a></div>
+        <div class="credit">البحث هنا في قاموسنا على جهازك. الترجمة الحية (اختيارية) من <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a>.</div>
         <a class="wabtn" href="https://wa.me/201228124879" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.3 7.3 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5s0-.3 0-.4-.5-1.3-.7-1.8-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c.6.3 1.1.4 1.5.5a3.5 3.5 0 0 0 1.6.1 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg> كلّمنا على واتساب</a>
       </section>
       <div class="qgrid">
@@ -306,46 +306,50 @@
     const inp = q('#trin'), out = q('#trout'), dbox = q('#trdict');
     q('#tren').onclick = () => { dir = 'en'; q('#tren').classList.add('on'); q('#trar').classList.remove('on'); };
     q('#trar').onclick = () => { dir = 'ar'; q('#trar').classList.add('on'); q('#tren').classList.remove('on'); };
+
+    /* step 1 — the dictionary, on this device, no request leaves the page */
     q('#trgo').onclick = async () => {
       const txt = (inp.value || '').trim();
-      if(!txt){ out.textContent = 'اكتب حاجة الأول.'; return; }
+      out.innerHTML = '';
+      if(!txt){ dbox.innerHTML = '<p class="muted">اكتب حاجة الأول.</p>'; return; }
       const srcLang = dir === 'en' ? 'en' : 'ar';
-      const tgtLang = dir === 'en' ? 'ar' : 'en';
-      dbox.innerHTML = ''; out.innerHTML = '';
-
-      /* 1) our own data first: exact word, meaning, or a sentence we already hold */
       const own = await words(srcLang === 'ar' ? 'en' : srcLang);
-      const hit = findWords(own, txt, 3);
+      const hit = findWords(own, txt, 4);
       if(hit.length){
-        dbox.innerHTML = `<div class="trsec"><span class="tagtag">من القاموس</span>` + hit.map(w => wordCard(w)).join('') + '</div>';
+        dbox.innerHTML = `<div class="trsec"><span class="tagtag">من القاموس — على جهازك، من غير أي إرسال</span>` + hit.map(w => wordCard(w)).join('') + '</div>';
         bindWords(dbox);
-      }
-
-      /* a single word we already hold is answered by the dictionary alone */
-      const exactHit = hit.some(w => w.w.toLowerCase() === txt.toLowerCase());
-      if(exactHit && txt.split(/\s+/).length <= 2){
-        out.innerHTML = `<div class="trsec"><p class="muted small">النتيجة دي من قاموسنا، مش من خدمة ترجمة.</p></div>`;
         ACC.addXp(1);
-        return;
+      }else{
+        dbox.innerHTML = `<p class="muted">مش موجود في القاموس. لو عايز ترجمة، فيه زرار تحت بيرسل النص لخدمة خارجية — إنت اللي تقرر.</p>`;
       }
-
-      /* 2) then the live service for anything else, clearly marked */
-      out.innerHTML = '<p class="muted small">بيترجم من الخدمة الحية…</p>';
-      try{
-        const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(txt) + '&langpair=' + srcLang + '|' + tgtLang);
-        const j = await r.json();
-        let t = j && j.responseData && j.responseData.translatedText;
-        if(t) t = String(t).normalize('NFKC');
-        if(!t) throw new Error('empty');
-        out.innerHTML = `<div class="trsec"><span class="tagtag live">ترجمة حية — مش من بياناتنا</span>
-          <div class="trres">${esc(t)}</div>
-          <div class="pctl"><button class="btn ghost small" id="trsay">اسمع</button></div>
-          <div class="credit">الترجمة الآلية من <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a>. ممكن تكون غلط، فالقاموس فوق أدق.</div></div>`;
-        const b2 = q('#trsay'); if(b2) b2.onclick = () => say(t, tgtLang === 'ar' ? 'ar' : 'en-US');
-        ACC.addXp(2);
-      }catch(e){
-        out.innerHTML = `<div class="trsec"><p class="muted">الخدمة الحية مش ردّت دلوقتي.${hit.length ? ' النتيجة اللي فوق من القاموس.' : ' جرّب تاني بعد شوية.'}</p></div>`;
-      }
+      /* step 2 — offered, never automatic */
+      const srcTxt = esc(txt);
+      out.innerHTML = `<div class="trsec livebox">
+        <p class="warn"><b>الترجمة الحية بتبعث النص لخدمة MyMemory على الإنترنت.</b> متلصقش فيها حاجة خاصة — أسماء، أرقام، كلام شخصي.</p>
+        <button class="btn ghost small" id="trlive">ترجم من MyMemory (يبعت النص برّه)</button>
+        <div id="trresult"></div>
+      </div>`;
+      const btn = q('#trlive');
+      if(btn) btn.onclick = async () => {
+        btn.disabled = true; btn.textContent = 'بيترجم…';
+        const res = q('#trresult');
+        const pair = dir === 'en' ? 'en|ar' : 'ar|en';
+        try{
+          const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(txt) + '&langpair=' + pair);
+          const j = await r.json();
+          let t = j && j.responseData && j.responseData.translatedText;
+          if(t) t = String(t).normalize('NFKC');
+          if(!t) throw new Error('empty');
+          res.innerHTML = `<div class="trres">${esc(t)}</div>
+            <div class="pctl"><button class="btn ghost small" id="trsay">اسمع</button></div>
+            <div class="credit">من MyMemory. ممكن تكون غلط، والقاموس فوق أدق.</div>`;
+          const b2 = q('#trsay'); if(b2) b2.onclick = () => say(t, dir === 'en' ? 'ar' : 'en-US');
+          ACC.addXp(2);
+        }catch(e){
+          res.innerHTML = '<p class="muted">الخدمة مش ردّت دلوقتي. جرّب تاني بعد شوية.</p>';
+          btn.disabled = false; btn.textContent = 'ترجم من MyMemory (يبعت النص برّه)';
+        }
+      };
     };
   }
 
