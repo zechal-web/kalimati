@@ -58,7 +58,7 @@
     const items = (NAV[LANG] || []).map(([f, label]) =>
       `<a href="${P}${f}"${f === page ? ' class="active"' : ''}>${label}</a>`).join('') +
       `<a href="${ABOUT}" data-abs="1"${page === 'about.html' ? ' class="active"' : ''}>عن الموقع</a>`;
-    const navHtml = LANG ? `<nav class="main">${items}</nav>` : '';
+    const navHtml = '';
     const toEn = LANG === 'en' ? P + 'index.html' : (LANG === 'de' ? switchTo : 'en/index.html');
     const toDe = LANG === 'de' ? P + 'index.html' : (LANG === 'en' ? switchTo : 'de/index.html');
     const sw = `<span class="langsw" role="group" aria-label="اللغة">
@@ -67,11 +67,16 @@
     return `<div class="devbar"><div class="wrap in">
       <span>${DEV[LANG] || 'أكسنت — إنجليزي وألماني بالمصري.'}</span><a href="${ABOUT}" data-abs="1">اعرف أكتر ←</a></div></div>
     <header class="site"><div class="wrap bar">
+      <button class="iconbtn js-menu" aria-label="القائمة" aria-expanded="false" aria-controls="drawer">☰</button>
       <a class="brand" href="${brand}"><span class="logo">أ</span> أكسنت</a>
-      ${navHtml}
       ${sw}
       <button class="iconbtn js-theme" aria-label="الوضع الليلي">☾</button>
-    </div></header>`;
+    </div></header>
+    <div class="backdrop" id="drawerback" hidden></div>
+    <aside class="drawer" id="drawer" aria-hidden="true" aria-label="القائمة">
+      <div class="dhead"><span class="logo">أ</span><b>أكسنت</b><button class="iconbtn js-menu-close" aria-label="إغلاق">✕</button></div>
+      <nav class="dnav">${items}</nav>
+    </aside>`;
   }
   function ftr(){
     const links = (NAV[LANG] || []).slice(0, 5).map(([f, label]) => `<a href="${P}${f}">${label}</a>`).join('') +
@@ -81,8 +86,26 @@
       <a class="en" href="https://wa.me/201228124879" target="_blank" rel="noopener" style="color:inherit">+20 122 812 4879</a> · <a href="https://wa.me/201228124879" target="_blank" rel="noopener">واتساب</a></div>
       <div class="fl">${links}</div></div></footer>`;
   }
+  function drawerOpen(open){
+    const d = document.getElementById('drawer'), b = document.getElementById('drawerback');
+    const btn = document.querySelector('.js-menu');
+    if(!d || !b) return;
+    d.classList.toggle('open', open);
+    d.setAttribute('aria-hidden', String(!open));
+    b.hidden = !open;
+    document.body.classList.toggle('lock', open);
+    if(btn) btn.setAttribute('aria-expanded', String(open));
+  }
   function paint(){
     const h = document.getElementById('hdr'); if(h) h.innerHTML = hdr();
+    const mb = document.querySelector('.js-menu');
+    if(mb) mb.onclick = () => drawerOpen(true);
+    const cl = document.querySelector('.js-menu-close');
+    if(cl) cl.onclick = () => drawerOpen(false);
+    const bk = document.getElementById('drawerback');
+    if(bk) bk.onclick = () => drawerOpen(false);
+    document.querySelectorAll('#drawer a').forEach(a => a.onclick = () => drawerOpen(false));
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') drawerOpen(false); });
     paintThemeBtn();
     const th = document.querySelector('.js-theme');
     if(th) th.onclick = () => {
