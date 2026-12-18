@@ -417,14 +417,64 @@
     };
   }
 
+  /* words move between phones as one file: export writes it, import reads it back.
+     Nothing leaves the device — the file is the user's own. */
+  function mywordsTools(){
+    return `<div class="card" style="margin-bottom:12px"><h3 style="margin-top:0">كلماتك على جهاز تاني</h3>
+      <p class="muted small" style="margin:0 0 8px">نزّل ملف بكلماتك واحفظه، وفي الجهاز الجديد افتح الصفحة دي واستورد الملف. الملف بيتحفظ على جهازك إنت، ومش بيتبعت لأي مكان.</p>
+      <div class="pctl">
+        <button class="btn ghost small" id="wexport">نزّل كلماتي</button>
+        <button class="btn ghost small" id="wimport">استورد ملف</button>
+        <input type="file" id="wfile" accept="application/json,.json" hidden>
+      </div>
+      <p class="muted small" id="wmsg"></p></div>`;
+  }
+  function bindMywordsTools(){
+    const ex = q('#wexport'), im = q('#wimport'), fi = q('#wfile'), msg = q('#wmsg');
+    if(ex) ex.onclick = () => {
+      const saved = ACC.get('saved', []) || [];
+      if(!saved.length){ if(msg) msg.textContent = 'لسه مفيش كلمات تحفظها.'; return; }
+      const blob = new Blob([JSON.stringify({kind:'accent-words', version:1, at:new Date().toISOString(), words:saved}, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'accent-words-' + new Date().toISOString().slice(0,10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      if(msg) msg.textContent = 'نزل الملف فيه ' + AR(saved.length) + ' كلمة.';
+    };
+    if(im) im.onclick = () => { if(fi) fi.click(); };
+    if(fi) fi.onchange = () => {
+      const f = fi.files && fi.files[0]; if(!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try{
+          const j = JSON.parse(String(r.result || '{}'));
+          const incoming = Array.isArray(j) ? j : (j.words || []);
+          if(!incoming.length) throw new Error('empty');
+          const saved = ACC.get('saved', []) || [];
+          let added = 0;
+          incoming.forEach(w => {
+            if(w && w.slug && !saved.some(x => x.slug === w.slug && x.lang === w.lang)){ saved.push(w); added++; }
+          });
+          ACC.set('saved', saved);
+          if(msg) msg.textContent = 'اتضاف ' + AR(added) + ' كلمة. عندك دلوقتي ' + AR(saved.length) + '.';
+          initMyWords();
+          paintStrip();
+        }catch(e){ if(msg) msg.textContent = 'الملف مش مفهوم. لازم يكون الملف اللي نزلته من هنا.'; }
+      };
+      r.readAsText(f);
+      fi.value = '';
+    };
+  }
+
   async function initMyWords(){
     const out = q('#myout');
     const saved = ACC.get('saved', []) || [];
-    if(!saved.length){ out.innerHTML = '<p class="muted">لسه مفيش كلمات. افتح <a href="dict.html">القاموس</a> واضغط ＋ على أي كلمة.</p>'; return; }
-    out.innerHTML = saved.map(w => `<div class="wcard"><div class="whead"><button class="wplay" data-say="${esc(w.w)}" data-audio="${esc(w.lang === 'de' ? 'audio/' + (w.level||'') + '/' + w.slug : '')}" data-lang="${esc(w.lang || 'en')}">🔊</button>
+    if(!saved.length){ out.innerHTML = mywordsTools() + '<p class="muted">لسه مفيش كلمات. افتح <a href="dict.html">القاموس</a> واضغط ＋ على أي كلمة.</p>'; bindMywordsTools(); return; }
+    out.innerHTML = mywordsTools() + saved.map(w => `<div class="wcard"><div class="whead"><button class="wplay" data-say="${esc(w.w)}" data-audio="${esc(w.lang === 'de' ? 'audio/' + (w.level||'') + '/' + w.slug : '')}" data-lang="${esc(w.lang || 'en')}">🔊</button>
       <div class="wmain"><div class="wtitle en">${esc(w.w)}</div><div class="wmeta"><span class="en">${esc(w.ipa||'')}</span><span class="lv">${esc(w.level||'')}</span></div></div>
       <button class="wsave" data-del="${esc(w.slug)}">✕</button></div><div class="wmean">${esc(w.ar||'')}</div></div>`).join('');
     bindWords(out);
+    bindMywordsTools();
     qa('button[data-del]').forEach(b => b.onclick = () => {
       const rest = (ACC.get('saved', []) || []).filter(x => x.slug !== b.dataset.del);
       ACC.set('saved', rest); initMyWords(); paintStrip();
