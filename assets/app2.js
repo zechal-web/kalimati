@@ -216,6 +216,9 @@
         </div>
         <div id="planout"></div>`;
     },
+    settings(){
+      return `<h1 class="pgh">الإعدادات</h1><div id="setout"></div>`;
+    },
     howto(){
       return `<h1 class="pgh">كيف أستخدم الموقع</h1>
         <div class="card"><h3>ابدأ بملف</h3><p>اعمل ملف باسمك وكلمة سر من <a href="howto.html#profile">هنا</a>، وكل تقدمك بيتحفظ في الملف ده لوحده.</p>
@@ -244,6 +247,7 @@
     if(page === 'grammar') initGrammar();
     if(page === 'plan') initPlan();
     if(page === 'howto') initProfiles();
+    if(page === 'settings') initSettings();
   }
 
   function initDict(){
@@ -354,9 +358,9 @@
     let cur = withEx[Math.floor(Math.random() * withEx.length)];
     let idx = 0;
     const paint = () => {
-      const e = (cur.ex || [])[0];
-      q('#sen').textContent = e.en; q('#senar').textContent = e.ar || '';
-      q('#recwrap').innerHTML = ''; recorder(q('#recwrap'), e.en);
+      const e = (cur.ex || [])[0] || {src:'', ar:''};
+      q('#sen').textContent = e.src; q('#senar').textContent = e.ar || '';
+      q('#recwrap').innerHTML = ''; recorder(q('#recwrap'), e.src);
     };
     q('#sorig').onclick = () => say(q('#sen').textContent);
     q('#snext').onclick = () => {
@@ -602,6 +606,45 @@
       if(set.has(k)) set.delete(k); else { set.add(k); ACC.addXp(10); }
       cur.done = [...set]; ACC.set('plan', cur); renderPlan(); paintStrip();
     });
+  }
+
+  function initSettings(){
+    const host = q('#setout'); if(!host) return;
+    const me = ACC.current();
+    if(!me){
+      host.innerHTML = `<div class="card"><p>لسه مفيش ملف مفتوح. اعمل ملف أو ادخل من <a href="howto.html#profile">صفحة الملفات</a>، وبعدها تقدر تغير كلمة السر من هنا.</p></div>`;
+      return;
+    }
+    host.innerHTML = `
+      <div class="card">
+        <h3 style="margin-top:0">كلمة السر</h3>
+        <p class="muted small">الملف: <b>${esc(me)}</b>. كلمة السر بتتحقق على الجهاز ده، ومفيش حاجة بتتبعت لأي مكان.</p>
+        <div class="pform">
+          <input id="oldpw" type="password" placeholder="كلمة السر الحالية" autocomplete="current-password">
+          <input id="newpw" type="password" placeholder="كلمة السر الجديدة (٤ حروف على الأقل)" autocomplete="new-password">
+          <input id="newpw2" type="password" placeholder="الجديدة تاني" autocomplete="new-password">
+          <button class="btn primary small" id="savepw">غيّر كلمة السر</button>
+          <p class="muted small" id="pwmsg"></p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-top:0">بياناتي</h3>
+        <p class="muted small">${ACC.NOTE}</p>
+        <div class="pctl"><button class="btn ghost small" id="expbtn">نزّل نسخة من تقدمي</button><button class="btn ghost small" id="outbtn">خروج</button></div>
+        <p class="muted small" id="setmsg"></p>
+      </div>`;
+    host.querySelector('#savepw').onclick = async () => {
+      const msg = host.querySelector('#pwmsg');
+      const r = await ACC.changePassword(me, host.querySelector('#oldpw').value, host.querySelector('#newpw').value, host.querySelector('#newpw2').value);
+      msg.textContent = r.msg;
+      if(r.ok){ host.querySelector('#oldpw').value = ''; host.querySelector('#newpw').value = ''; host.querySelector('#newpw2').value = ''; }
+    };
+    host.querySelector('#outbtn').onclick = () => { ACC.logout(); paintStrip(); initSettings(); };
+    host.querySelector('#expbtn').onclick = () => {
+      const dump = {profile: me, xp: ACC.get('xp',0), streak: ACC.get('streak',{}), saved: ACC.get('saved',[]), writes: ACC.get('writes',[]), read: ACC.get('read',[]), plan: ACC.get('plan',null)};
+      const blob = new Blob([JSON.stringify(dump, null, 2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'accent-' + me + '.json'; a.click();
+    };
   }
 
   function initProfiles(){

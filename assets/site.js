@@ -8,7 +8,7 @@
          ['achievements.html','إنجازاتي'],['topics.html','المواضيع'],['games.html','الألعاب'],['library.html','المكتبة'],
          ['listen.html','الاستماع'],['speak.html','التحدث'],['read.html','القراءة'],['words.html','المفردات'],
          ['grammar.html','القواعد'],['write.html','الكتابة'],['mywords.html','كلماتي'],['dict.html','القاموس'],
-         ['pronounce.html','نطق الكلمات'],['translate.html','الترجمة'],['howto.html','كيف أستخدم الموقع']],
+         ['pronounce.html','نطق الكلمات'],['translate.html','الترجمة'],['settings.html','الإعدادات'],['howto.html','كيف أستخدم الموقع']],
 
     de: [['index.html','الرئيسية'],['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],
          ['shadow.html','الترديد'],['videos.html','فيديوهات'],['tests.html','الاختبارات']]

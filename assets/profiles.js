@@ -70,6 +70,19 @@
     return {ok:true};
   }
   function logout(){ localStorage.removeItem(SKEY); }
+
+  async function changePassword(name, oldPw, newPw, again){
+    const db = all(); const rec = db[name];
+    if(!rec) return {ok:false, msg:'مفيش ملف بالاسم ده.'};
+    const h = await hash(oldPw, rec.salt);
+    if(h !== rec.hash) return {ok:false, msg:'كلمة السر الحالية غلط.'};
+    if(String(newPw || '').length < 4) return {ok:false, msg:'كلمة السر الجديدة لازم ٤ حروف أو أرقام على الأقل.'};
+    if(newPw !== again) return {ok:false, msg:'الجديدة والجديدة تاني مش زي بعض.'};
+    const s = salt();
+    db[name] = Object.assign({}, rec, {salt: s, hash: await hash(newPw, s), changed: new Date().toISOString()});
+    save(db);
+    return {ok:true, msg:'اتغيرت كلمة السر.'};
+  }
   function remove(name){
     const db = all(); delete db[name]; save(db);
     if(current() === name) logout();
@@ -77,5 +90,5 @@
     Object.keys(localStorage).filter(k => k.indexOf(pre) === 0).forEach(k => localStorage.removeItem(k));
   }
 
-  window.ACC = {all, current, create, login, logout, remove, get, set, bump, addXp, touch, streak, ns, NOTE};
+  window.ACC = {all, current, create, login, logout, changePassword, remove, get, set, bump, addXp, touch, streak, ns, NOTE};
 })();
