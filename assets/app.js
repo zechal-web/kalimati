@@ -55,8 +55,9 @@ function speak(text, opts={}){
 }
 /* plays /audio/<level>/<slug>-<mode>.mp3 if it exists, otherwise speaks */
 function playClip(level, slug, mode, text, btn){
-  /* street phrases only ship a US clip, so the casual button reuses it */
-  const modes = (level === 'street' && mode === 'street') ? ['street','us'] : [mode];
+  /* street phrases only ship a US clip, so ask for that one straight away instead of
+     requesting a -street file that does not exist and 404ing on every phrase */
+  const modes = (level === 'street') ? ['us'] : [mode];
   stopClip();
   try{ speechSynthesis.cancel(); }catch(e){}
   const token = ++CLIP_TOKEN;
