@@ -493,12 +493,25 @@
     host.innerHTML = `<div class="recbar">
       <button class="btn primary micbtn" id="recbtn">سجّل</button>
       <button class="btn ghost small" id="cmpbtn" hidden>قارن: الأصل ← صوتي</button>
+      <button class="btn ghost small" id="mybtn" hidden>اسمع صوتي</button>
       <span class="muted small" id="recmsg"></span></div>
       <div class="meterwrap" hidden><div class="meter"><i id="meterbar"></i></div><span class="mtimer en" id="mtimer">0.0s</span></div>`;
-    let stream = null, rec = null, chunks = [], url = null, ac = null, raf = 0, t0 = 0, auto = 0;
-    const btn = host.querySelector('#recbtn'), cmp = host.querySelector('#cmpbtn'), msg = host.querySelector('#recmsg');
+    let stream = null, rec = null, chunks = [], url = null, blobType = '', ac = null, raf = 0, t0 = 0, auto = 0;
+    const btn = host.querySelector('#recbtn'), cmp = host.querySelector('#cmpbtn'), my = host.querySelector('#mybtn'), msg = host.querySelector('#recmsg');
     const wrap = host.querySelector('.meterwrap'), bar = host.querySelector('#meterbar'), timer = host.querySelector('#mtimer');
 
+    /* Android Chrome records webm, iPhone records mp4. Ask the browser what it can do
+       instead of assuming, or the take is saved with the wrong type and will not play. */
+    const TYPES = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/aac','audio/ogg;codecs=opus','audio/mpeg'];
+    function pickType(){
+      if(!window.MediaRecorder) return '';
+      if(!MediaRecorder.isTypeSupported) return '';
+      for(const t of TYPES){ try{ if(MediaRecorder.isTypeSupported(t)) return t; }catch(e){} }
+      return '';
+    }
+    function releaseMic(){
+      if(stream){ try{ stream.getTracks().forEach(tr => tr.stop()); }catch(e){} stream = null; }
+    }
     function stopMeter(){
       cancelAnimationFrame(raf); raf = 0;
       if(ac){ try{ ac.close(); }catch(e){} ac = null; }
@@ -520,20 +533,39 @@
       raf = requestAnimationFrame(meter);
     }
     btn.onclick = async () => {
-      if(rec){ rec.stop(); return; }
+      if(rec){ try{ rec.stop(); }catch(e){} return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        msg.textContent = 'المتصفح ده مش بيدعم التسجيل. جرّب Chrome أو Safari جديد.';
+        return;
+      }
+      btn.disabled = true;
       try{
         stream = stream || await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
-      }catch(e){ msg.textContent = 'الميكروفون مش متاح. اسمح للمتصفح يستخدمه.'; return; }
+      }catch(e){
+        btn.disabled = false;
+        msg.textContent = (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError'))
+          ? 'الميكروفون مرفوض. من إعدادات المتصفح اسمح للموقع يستخدم الميكروفون، وبعدين جرّب تاني.'
+          : 'الميكروفون مش متاح على الجهاز ده.';
+        return;
+      }
+      btn.disabled = false;
       try{
-        chunks = []; rec = new MediaRecorder(stream);
+        const mt = pickType();
+        blobType = mt;
+        chunks = [];
+        rec = mt ? new MediaRecorder(stream, {mimeType: mt}) : new MediaRecorder(stream);
+        blobType = rec.mimeType || mt || 'audio/webm';
         rec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+        rec.onerror = () => { msg.textContent = 'حصلت مشكلة في التسجيل. جرّب تاني.'; };
         rec.onstop = () => {
-          rec = null; clearTimeout(auto); stopMeter();
-          const blob = new Blob(chunks, {type: 'audio/webm'});
+          rec = null; clearTimeout(auto); stopMeter(); releaseMic();
+          const blob = new Blob(chunks, {type: blobType});
           if(url) URL.revokeObjectURL(url);
           url = URL.createObjectURL(blob);
           btn.textContent = 'سجّل'; btn.classList.remove('rec');
-          cmp.hidden = false; msg.textContent = 'اتسجل. اسمع الأصل وبعدين صوتك.';
+          if(!blob.size){ msg.textContent = 'التسجيل طلع فاضي. جرّب تاني واتكلم أوضح.'; return; }
+          cmp.hidden = false; my.hidden = false;
+          msg.textContent = 'اتسجل ' + (blob.size > 1024 ? Math.round(blob.size / 1024) + ' كيلو' : '') + '. اسمع الأصل وبعدين صوتك.';
           ACC.addXp(3);
         };
         rec.start();
@@ -547,17 +579,30 @@
           meter(); tick();
         }catch(e){ tick(); }
         auto = setTimeout(() => { if(rec) rec.stop(); }, maxMs);
-      }catch(e){ msg.textContent = 'التسجيل مش شغال في المتصفح ده.'; }
+      }catch(e){
+        releaseMic();
+        msg.textContent = 'التسجيل مش شغال في المتصفح ده.';
+      }
     };
+    function playMine(){
+      if(!url) return Promise.resolve(false);
+      return new Promise(resolve => {
+        const a = new Audio(url);
+        a.onended = () => resolve(true);
+        a.onerror = () => resolve(false);
+        const pr = a.play();
+        if(pr && pr.catch) pr.catch(() => resolve(false));
+      });
+    }
+    my.onclick = () => { playMine(); };
     cmp.onclick = async () => {
       if(!url) return;
       cmp.disabled = true;
       say(text);
-      await new Promise(r => setTimeout(r, Math.min(9000, Math.max(1200, words * 480))));
-      const a = new Audio(url);
-      a.play();
-      a.onended = () => { cmp.disabled = false; };
-      setTimeout(() => { cmp.disabled = false; }, 12000);
+      await new Promise(r => setTimeout(r, Math.min(9000, Math.max(1500, words * 520))));
+      const ok = await playMine();
+      if(!ok){ msg.textContent = 'المتصفح منع التشغيل التلقائي — دوس «اسمع صوتي».'; }
+      cmp.disabled = false;
     };
   }
 

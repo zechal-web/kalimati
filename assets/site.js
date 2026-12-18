@@ -20,6 +20,31 @@
     en: 'قسم الإنجليزي: A1 لحد C1 — قاموس، نطق، ترديد، فيديوهات، وخطة يومية.',
     de: 'قسم الألماني: A1 و A2 (935 كلمة) — خطة، قاموس، نطق، ترديد، ألعاب، واختبارات.'
   };
+  /* theme: the phone's setting at first, then whatever the person chose, kept between pages */
+  const TKEY = 'accent_theme';
+  function savedTheme(){ try{ const v = localStorage.getItem(TKEY); return (v === 'dark' || v === 'light') ? v : null; }catch(e){ return null; } }
+  function paintThemeBtn(){
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const b = document.querySelector('.js-theme');
+    if(b){
+      b.textContent = t === 'dark' ? '☀' : '☾';
+      b.setAttribute('aria-label', t === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي');
+      b.setAttribute('title', t === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي');
+    }
+  }
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    paintThemeBtn();
+  }
+  applyTheme(savedTheme() || ((window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'));
+  if(window.matchMedia){
+    try{
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        if(!savedTheme()) applyTheme(e.matches ? 'dark' : 'light');
+      });
+    }catch(err){}
+  }
+
   const page = (location.pathname.split('/').pop() || 'index.html');
   const other = LANG === 'en' ? 'de' : 'en';
   const has = (lang, f) => (NAV[lang] || []).some(([x]) => x === f);
@@ -55,6 +80,14 @@
   }
   function paint(){
     const h = document.getElementById('hdr'); if(h) h.innerHTML = hdr();
+    paintThemeBtn();
+    const th = document.querySelector('.js-theme');
+    if(th) th.onclick = () => {
+      const now = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const nx = now === 'dark' ? 'light' : 'dark';
+      applyTheme(nx);
+      try{ localStorage.setItem(TKEY, nx); }catch(e){}
+    };
     const f = document.getElementById('ftr'); if(f) f.innerHTML = ftr();
     const y = document.getElementById('year'); if(y) y.textContent = new Date().getFullYear();
   }
