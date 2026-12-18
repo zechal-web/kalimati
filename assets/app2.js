@@ -333,13 +333,41 @@
     }
     async function run(){
       const list = await words(lang);
-      const term = i.value;
-      const res = findWords(list, term, 12);
-      if(!term.trim()){ out.innerHTML = `<p class="muted small">${AR(list.length)} كلمة في القاموس ${lang === 'de' ? 'الألماني' : 'الإنجليزي'}. اكتب كلمة أو معناها أو جزء من جملة.</p>`; return; }
-      out.innerHTML = res.length ? `<p class="muted small">${AR(res.length)} نتيجة</p>` + res.map(w => wordCard(w)).join('') :
-        `<p class="muted">مفيش نتيجة لـ «${esc(term)}» في القاموس ${lang === 'de' ? 'الألماني' : 'الإنجليزي'}. جرّب كلمة تانية، أو <a href="translate.html">ترجم جملة</a>.</p>`;
-      bindWords(out);
+      const term = (i.value || '').trim();
+      if(!term){
+        out.innerHTML = `<p class="muted small">${AR(list.length)} كلمة في القاموس ${lang === 'de' ? 'الألماني' : 'الإنجليزي'}. اكتب كلمة أو جملة — اللي مش عندنا بيتترجم.</p>`;
+        return;
+      }
+      const res = findWords(list, term, 10);
       ACC.touch();
+      if(res.length){
+        out.innerHTML = `<p class="muted small">${AR(res.length)} نتيجة في القاموس</p>` + res.map(w => wordCard(w)).join('');
+        bindWords(out);
+        return;
+      }
+      /* مش في القاموس: مفيش نتيجة فاضية أبدًا — بنترجم في نفس الصندوق */
+      const isAr = /[\u0600-\u06FF]/.test(term);
+      const pair = isAr ? ('ar|' + lang) : (lang + '|ar');
+      out.innerHTML = `<p class="muted small">مش في قاموسنا — بيترجم…</p>`;
+      try{
+        const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(term) + '&langpair=' + pair);
+        const j = await r.json();
+        let t = j && j.responseData && j.responseData.translatedText;
+        if(t) t = String(t).normalize('NFKC');
+        if(!t || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)) throw new Error(/MYMEMORY WARNING/i.test(t) ? 'quota' : 'empty');
+        out.innerHTML = `<div class="trsec livebox"><span class="tagtag">مش في قاموسنا — ترجمة حية من MyMemory</span>
+          <div class="trres">${esc(t)}</div>
+          <div class="pctl"><button class="btn ghost small" id="dsay">اسمع</button></div>
+          <div class="credit">جاية من خدمة خارجية وممكن تكون غلط. الكلمات اللي عندنا في القاموس معاها أمثلة وصوت، فهي أدق.</div></div>`;
+        const b2 = q('#dsay');
+        if(b2) b2.onclick = () => say(t, isAr ? (lang === 'de' ? 'de-DE' : 'en-US') : 'ar');
+        ACC.addXp(1);
+      }catch(e){
+        const why = e.message === 'quota'
+          ? 'خدمة الترجمة وصلت حد الاستخدام المجاني للنهاردة.'
+          : 'خدمة الترجمة مش ردّت دلوقتي.';
+        out.innerHTML = `<div class="trsec"><p class="muted">«${esc(term)}» مش في قاموسنا، و${why} جرّب كلمة تانية، أو جرّب بعد شوية.</p></div>`;
+      }
     }
     f.onsubmit = e => { e.preventDefault(); run(); };
     words(lang).then(list => {
