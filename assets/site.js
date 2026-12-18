@@ -4,13 +4,17 @@
   const LANG = window.SITE_LANG === 'de' ? 'de' : (window.SITE_LANG === 'en' ? 'en' : '');
   const P = LANG ? LANG + '/' : '';
   const NAV = {
-    en: [['index.html','الرئيسية'],['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],
-         ['shadow.html','الترديد'],['videos.html','فيديوهات'],['street.html','الشارع'],['podcast.html','البودكاست'],['tests.html','الاختبارات']],
+    en: [['index.html','الرئيسية'],['plan.html','خطتي'],['progress.html','تقدمي'],
+         ['achievements.html','إنجازاتي'],['topics.html','المواضيع'],['games.html','الألعاب'],['library.html','المكتبة'],
+         ['listen.html','الاستماع'],['speak.html','التحدث'],['read.html','القراءة'],['words.html','المفردات'],
+         ['grammar.html','القواعد'],['write.html','الكتابة'],['mywords.html','كلماتي'],['dict.html','القاموس'],
+         ['pronounce.html','نطق الكلمات'],['translate.html','الترجمة'],['howto.html','كيف أستخدم الموقع']],
+
     de: [['index.html','الرئيسية'],['words.html','الكلمات'],['topics.html','المواضيع'],['games.html','الألعاب'],
          ['shadow.html','الترديد'],['videos.html','فيديوهات'],['tests.html','الاختبارات']]
   };
   const DEV = {
-    en: 'قسم الإنجليزي: A1 لحد C1 (4,713 كلمة) — كلمات، مواضيع، ألعاب، ترديد، شارع، بودكاست.',
+    en: 'قسم الإنجليزي: A1 لحد C1 — قاموس، نطق، ترديد، فيديوهات، وخطة يومية.',
     de: 'قسم الألماني: A1 و A2 (935 كلمة) — أدوات، ألعاب، ترديد، واختبارات.'
   };
   const page = (location.pathname.split('/').pop() || 'index.html');

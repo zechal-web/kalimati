@@ -1,0 +1,591 @@
+/* English practice app: shared pages for the sections in the menu.
+   Each page sets <body data-page="..."> and calls ACC pages from here.
+   Storage is per profile through window.ACC (see profiles.js). */
+(function(){
+  const A2 = {};
+  const q = s => document.querySelector(s);
+  const qa = s => [...document.querySelectorAll(s)];
+  const AR = n => String(n == null ? 0 : n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let WORDS = null, DATA = null;
+
+  async function words(){
+    if(WORDS) return WORDS;
+    const levels = ['a1','a2','b1','b2','c1'];
+    const sets = await Promise.all(levels.map(l => fetch('data/' + l + '.json').then(r => r.json()).catch(() => [])));
+    WORDS = [];
+    sets.forEach((arr, i) => arr.forEach(w => WORDS.push(Object.assign({level: levels[i].toUpperCase()}, w))));
+    return WORDS;
+  }
+  async function data(){
+    if(DATA) return DATA;
+    DATA = await fetch('data/data.js').then(() => window.DATA || {}).catch(() => ({}));
+    return DATA;
+  }
+  function say(text, lang){
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang || 'en-US'; u.rate = 0.92;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  A2.say = say;
+
+  /* ---------- dictionary ---------- */
+  function findWords(term, limit){
+    const t = String(term || '').trim().toLowerCase();
+    if(!t) return [];
+    return WORDS.filter(w => w.w.toLowerCase() === t).concat(
+      WORDS.filter(w => w.w.toLowerCase() !== t && (w.w.toLowerCase().startsWith(t) || (w.ar || '').includes(t)))
+    ).slice(0, limit || 12);
+  }
+  function wordCard(w, opts){
+    const ex = (w.ex || []).slice(0, 2).map(e => `<li><span class="en">${esc(e.en)}</span><span class="ar">${esc(e.ar)}</span></li>`).join('');
+    return `<div class="wcard">
+      <div class="whead">
+        <button class="wplay" data-say="${esc(w.w)}" aria-label="نطق">🔊</button>
+        <div class="wmain"><div class="wtitle en">${esc(w.w)}</div>
+          <div class="wmeta"><span class="en">${esc(w.ipa || '')}</span><span class="lv">${esc(w.level || '')}</span></div></div>
+        ${opts && opts.save === false ? '' : `<button class="wsave" data-save="${esc(w.slug)}" aria-label="احفظ الكلمة">＋</button>`}
+      </div>
+      <div class="wmean">${esc(w.ar || '')}</div>
+      ${ex ? `<ul class="wex">${ex}</ul>` : ''}
+    </div>`;
+  }
+  A2.wordCard = wordCard;
+
+  function bindWords(root){
+    qa('button[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+    qa('button[data-save]').forEach(b => b.onclick = async () => {
+      const all = await words();
+      const w = all.find(x => x.slug === b.dataset.save); if(!w) return;
+      const saved = ACC.get('saved', []) || [];
+      if(!saved.some(x => x.slug === w.slug)){ saved.push({slug: w.slug, w: w.w, ar: w.ar, ipa: w.ipa, level: w.level}); ACC.set('saved', saved); ACC.addXp(5); b.textContent = '✓'; }
+      else { b.textContent = '✓'; }
+      if(root) paintStrip();
+    });
+  }
+
+  /* ---------- profile strip ---------- */
+  function paintStrip(){
+    const box = q('#strip'); if(!box) return;
+    const me = ACC.current();
+    const xp = ACC.get('xp', 0) || 0, st = ACC.streak();
+    const saved = (ACC.get('saved', []) || []).length;
+    box.innerHTML = `<div class="pcard">
+      <div class="pname">${me ? esc(me) : 'زائر'}</div>
+      <div class="pstats"><span><b>${AR(xp)}</b> XP</span><span><b>${AR(st)}</b> يوم متواصل</span><span><b>${AR(saved)}</b> كلمة محفوظة</span></div>
+      ${me ? '' : '<a class="btn small primary" href="howto.html#profile">اعمل ملف باسم وكلمة سر</a>'}
+    </div>`;
+  }
+
+  /* ---------- pages ---------- */
+  const PAGES = {
+    home(){
+      return `<section class="hero2">
+        <h1>اتكلم إنجليزي بجد</h1>
+        <p class="muted">دوّر على أي كلمة، اسمع نطقها، واحفظها في كلماتك. كل حاجة بالعربي وبالمصري.</p>
+        <form class="dictbox" id="dictform">
+          <input id="dictq" type="search" placeholder="اكتب كلمة إنجليزي أو معناها بالمصري" autocomplete="off" aria-label="بحث في القاموس">
+          <button class="btn primary" type="submit">دوّر</button>
+        </form>
+        <div class="dictout" id="dictout"></div>
+        <div class="credit">الترجمة الآلية من <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a></div>
+      </section>
+      <div class="qgrid">
+        <a class="qcard" href="speak.html"><b>اتكلم</b><span>سجّل صوتك وقارنه بالأصل</span></a>
+        <a class="qcard" href="plan.html"><b>خطتي الأسبوعية</b><span>٧ أيام بمهام صغيرة</span></a>
+        <a class="qcard" href="dict.html"><b>القاموس</b><span>٤٧١٣ كلمة بالمصري</span></a>
+        <a class="qcard" href="videos.html"><b>فيديوهات</b><span>جملة جملة بترجمة</span></a>
+      </div>`;
+    },
+    dict(){
+      return `<h1 class="pgh">القاموس</h1>
+        <form class="dictbox" id="dictform"><input id="dictq" type="search" placeholder="كلمة إنجليزي أو معناها" autocomplete="off" aria-label="بحث"><button class="btn primary" type="submit">دوّر</button></form>
+        <div class="dictout" id="dictout"></div>
+        <div class="credit">الترجمة الآلية من <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a></div>`;
+    },
+    translate(){
+      return `<h1 class="pgh">الترجمة</h1>
+        <p class="muted">اكتب جملة أو كلمة، وهتتترجم فورًا. الترجمة الآلية من MyMemory.</p>
+        <div class="trbox">
+          <textarea id="trin" rows="4" placeholder="اكتب هنا…"></textarea>
+          <div class="trrow"><button class="chip on" id="tren">إنجليزي ← عربي</button><button class="chip" id="trar">عربي ← إنجليزي</button></div>
+          <button class="btn primary" id="trgo">ترجم</button>
+          <div class="trout" id="trout"></div>
+        </div>`;
+    },
+    mywords(){
+      return `<h1 class="pgh">كلماتي</h1><p class="muted">الكلمات اللي حفظتها من القاموس أو من الدروس.</p><div id="myout"></div>`;
+    },
+    progress(){
+      return `<h1 class="pgh">تقدمي</h1><div id="progout"></div>`;
+    },
+    achievements(){
+      return `<h1 class="pgh">إنجازاتي</h1><div id="achout"></div>`;
+    },
+    pronounce(){
+      return `<h1 class="pgh">نطق الكلمات</h1>
+        <p class="muted">اسمع الكلمة، كررها، وسجّل نفسك وسمع الفرق.</p>
+        <div class="pbox"><div class="pword" id="pword">—</div>
+          <div class="pctl"><button class="btn ghost" id="pnext">كلمة تانية</button><button class="btn ghost" id="psay">اسمع</button></div>
+          <div class="recwrap" id="recwrap"></div></div>`;
+    },
+    speak(){
+      return `<h1 class="pgh">التحدث</h1>
+        <p class="muted">جملة واحدة في المرة: اسمع الأصل، سجّل، وسمع الاتنين ورا بعض.</p>
+        <div class="pbox">
+          <div class="sen en" id="sen">—</div><div class="senar" id="senar"></div>
+          <div class="pctl"><button class="btn ghost" id="snext">جملة تانية</button><button class="btn ghost" id="sorig">اسمع الأصل</button></div>
+          <div class="recwrap" id="recwrap"></div>
+        </div>`;
+    },
+    write(){
+      return `<h1 class="pgh">الكتابة</h1><p class="muted">اكتب ٥ جمل كل يوم عن الموضوع اللي قدامك. الكلام بيتحفظ في ملفك.</p>
+        <div class="card"><div class="prompt" id="prompt">—</div><button class="btn ghost small" id="newprompt">موضوع تاني</button>
+        <textarea id="wtext" rows="8" placeholder="اكتب هنا بالإنجليزي…"></textarea>
+        <div class="wrow"><span class="muted small" id="wcount">٠ كلمة</span><button class="btn primary small" id="wsave">احفظ</button></div></div>
+        <div id="wlist"></div>`;
+    },
+    read(){
+      return `<h1 class="pgh">القراءة</h1><p class="muted">نصوص قصيرة بمستوياتها. اقرا، وبعدين اسمعها بصوت المتصفح.</p><div id="readout"></div>`;
+    },
+    grammar(){
+      return `<h1 class="pgh">القواعد</h1><div id="grout"></div>`;
+    },
+    listen(){
+      return `<h1 class="pgh">الاستماع</h1>
+        <div class="qgrid">
+          <a class="qcard" href="podcast.html"><b>البودكاست</b><span>حلقات بالمستوى</span></a>
+          <a class="qcard" href="videos.html"><b>فيديوهات</b><span>بترجمة وتوقيتات</span></a>
+          <a class="qcard" href="shadow.html"><b>الترديد</b><span>جملة جملة</span></a>
+          <a class="qcard" href="street.html"><b>الشارع</b><span>جمل من الحياة</span></a>
+        </div>`;
+    },
+    library(){
+      return `<h1 class="pgh">المكتبة</h1>
+        <div class="qgrid">
+          <a class="qcard" href="words.html"><b>الكلمات</b><span>٤٧١٣ كلمة بالمستويات</span></a>
+          <a class="qcard" href="read.html"><b>القراءة</b><span>نصوص قصيرة</span></a>
+          <a class="qcard" href="videos.html"><b>فيديوهات</b><span>جملة جملة</span></a>
+          <a class="qcard" href="podcast.html"><b>البودكاست</b><span>حلقات</span></a>
+          <a class="qcard" href="street.html"><b>الشارع</b><span>جمل يومية</span></a>
+          <a class="qcard" href="tests.html"><b>الاختبارات</b><span>اختبار مستوى</span></a>
+        </div>`;
+    },
+    plan(){
+      return `<h1 class="pgh">خطتي</h1>
+        <p class="muted">اختار مستواك، والمستوى اللي عايز توصله، والمدة. هنعملك خطة يوم بيوم لحد التاريخ اللي تحدده.</p>
+        <div class="card" id="planset">
+          <div class="frow"><label>مستواك دلوقتي</label><select id="pl_from"></select></div>
+          <div class="frow"><label>المستوى اللي عايزه</label><select id="pl_to"></select></div>
+          <div class="frow"><label>المدة</label><div class="frow2"><input id="pl_num" type="number" min="1" value="3" inputmode="numeric"><select id="pl_unit"><option value="m">شهر</option><option value="d">يوم</option></select></div></div>
+          <button class="btn primary" id="pl_make" style="width:100%;margin-top:10px">اعمل الخطة</button>
+          <div id="pl_warn"></div>
+        </div>
+        <div id="planout"></div>`;
+    },
+    howto(){
+      return `<h1 class="pgh">كيف أستخدم الموقع</h1>
+        <div class="card"><h3>ابدأ بملف</h3><p>اعمل ملف باسمك وكلمة سر من <a href="howto.html#profile">هنا</a>، وكل تقدمك بيتحفظ في الملف ده لوحده.</p>
+        <h3>كل يوم</h3><p>كلمة جديدة من القاموس، جملة تسمعها وتكررها، وخمس جمل كتابة. ١٥ دقيقة كفاية.</p>
+        <h3>الاستماع والتحدث</h3><p>الفيديوهات بتتشغل جملة جملة. في صفحة التحدث تسجّل صوتك وتسمع الأصل وصوتك ورا بعض.</p>
+        <h3 id="profile">ملفات وكلمة سر</h3><p class="warn">${ACC.NOTE}</p>
+        <div id="profiles"></div></div>`;
+    }
+  };
+
+  /* ---------- page init ---------- */
+  async function boot(){
+    const page = document.body.dataset.page || 'home';
+    const host = q('#page');
+    if(host && PAGES[page]) host.innerHTML = PAGES[page];
+    paintStrip();
+    if(page === 'home' || page === 'dict') initDict();
+    if(page === 'translate') initTranslate();
+    if(page === 'mywords') await initMyWords();
+    if(page === 'progress') await initProgress();
+    if(page === 'achievements') await initAch();
+    if(page === 'pronounce') await initPronounce();
+    if(page === 'speak') await initSpeak();
+    if(page === 'write') initWrite();
+    if(page === 'read') await initRead();
+    if(page === 'grammar') initGrammar();
+    if(page === 'plan') initPlan();
+    if(page === 'howto') initProfiles();
+  }
+
+  function initDict(){
+    const f = q('#dictform'), i = q('#dictq'), out = q('#dictout');
+    if(!f) return;
+    async function run(){
+      await words();
+      const res = findWords(i.value, 10);
+      out.innerHTML = res.length ? res.map(w => wordCard(w)).join('') :
+        `<p class="muted">مفيش كلمة بالشكل ده في القاموس. جرّب كلمة تانية، أو <a href="translate.html">ترجم جملة</a>.</p>`;
+      bindWords(out);
+      ACC.touch();
+    }
+    f.onsubmit = e => { e.preventDefault(); run(); };
+    if(i.value) run();
+  }
+
+  async function initTranslate(){
+    let dir = 'en';
+    const inp = q('#trin'), out = q('#trout');
+    q('#tren').onclick = () => { dir = 'en'; q('#tren').classList.add('on'); q('#trar').classList.remove('on'); };
+    q('#trar').onclick = () => { dir = 'ar'; q('#trar').classList.add('on'); q('#tren').classList.remove('on'); };
+    q('#trgo').onclick = async () => {
+      const txt = (inp.value || '').trim();
+      if(!txt){ out.textContent = 'اكتب حاجة الأول.'; return; }
+      out.textContent = 'بيترجم…';
+      const pair = dir === 'en' ? 'en|ar' : 'ar|en';
+      try{
+        const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(txt) + '&langpair=' + pair);
+        const j = await r.json();
+        const t = j && j.responseData && j.responseData.translatedText;
+        out.innerHTML = t ? `<div class="trres">${esc(t)}</div><button class="btn ghost small" id="trsay">اسمع</button>
+          <div class="credit">من MyMemory</div>` : 'مفيش ترجمة. جرّب تاني.';
+        const b = q('#trsay'); if(b) b.onclick = () => say(t, dir === 'en' ? 'ar' : 'en-US');
+        ACC.addXp(2);
+      }catch(e){ out.textContent = 'الترجمة مش متاحة دلوقتي. جرّب تاني.'; }
+    };
+  }
+
+  async function initMyWords(){
+    const out = q('#myout');
+    const saved = ACC.get('saved', []) || [];
+    if(!saved.length){ out.innerHTML = '<p class="muted">لسه مفيش كلمات. افتح <a href="dict.html">القاموس</a> واضغط ＋ على أي كلمة.</p>'; return; }
+    out.innerHTML = saved.map(w => `<div class="wcard"><div class="whead"><button class="wplay" data-say="${esc(w.w)}">🔊</button>
+      <div class="wmain"><div class="wtitle en">${esc(w.w)}</div><div class="wmeta"><span class="en">${esc(w.ipa||'')}</span><span class="lv">${esc(w.level||'')}</span></div></div>
+      <button class="wsave" data-del="${esc(w.slug)}">✕</button></div><div class="wmean">${esc(w.ar||'')}</div></div>`).join('');
+    bindWords(out);
+    qa('button[data-del]').forEach(b => b.onclick = () => {
+      const rest = (ACC.get('saved', []) || []).filter(x => x.slug !== b.dataset.del);
+      ACC.set('saved', rest); initMyWords(); paintStrip();
+    });
+  }
+
+  async function initProgress(){
+    const out = q('#progout');
+    const xp = ACC.get('xp', 0) || 0, st = ACC.streak();
+    const saved = (ACC.get('saved', []) || []).length;
+    const writes = (ACC.get('writes', []) || []).length;
+    const read = (ACC.get('read', []) || []).length;
+    const tasks = (ACC.get('tasks', []) || []).length;
+    const rows = [['XP', xp], ['أيام متواصلة', st], ['كلمات محفوظة', saved], ['جمل مكتوبة', writes], ['نصوص مقروءة', read], ['مهام خلصتها', tasks]];
+    out.innerHTML = `<div class="statgrid">${rows.map(([k,v]) => `<div class="stat"><b>${AR(v)}</b><span>${k}</span></div>`).join('')}</div>
+      <div class="card"><h3>آخر حاجة عملتها</h3><p class="muted">${esc(ACC.get('last', 'لسه مفيش نشاط') || '')}</p></div>`;
+  }
+
+  async function initAch(){
+    const xp = ACC.get('xp', 0) || 0, st = ACC.streak();
+    const saved = (ACC.get('saved', []) || []).length;
+    const writes = (ACC.get('writes', []) || []).length;
+    const list = [
+      ['أول خطوة', xp >= 10, '١٠ XP'],
+      ['مثابر', xp >= 200, '٢٠٠ XP'],
+      ['مش بتنسى', st >= 3, '٣ أيام ورا بعض'],
+      ['جامع كلمات', saved >= 10, '١٠ كلمات محفوظة'],
+      ['كاتب', writes >= 5, '٥ جمل مكتوبة']
+    ];
+    q('#achout').innerHTML = `<div class="achgrid">${list.map(([n, ok, d]) => `<div class="ach ${ok?'on':''}"><b>${n}</b><span>${d}</span><i>${ok?'✓':'—'}</i></div>`).join('')}</div>`;
+  }
+
+  async function initPronounce(){
+    await words();
+    const pick = () => WORDS[Math.floor(Math.random() * WORDS.length)];
+    let cur = pick();
+    const paint = () => { q('#pword').textContent = cur.w; q('#pword').dataset.ipa = cur.ipa || ''; q('#recwrap').innerHTML = ''; recorder(q('#recwrap'), cur.w); };
+    q('#psay').onclick = () => say(cur.w);
+    q('#pnext').onclick = () => { cur = pick(); paint(); };
+    paint();
+  }
+
+  async function initSpeak(){
+    await words();
+    const withEx = WORDS.filter(w => (w.ex || []).length);
+    let cur = withEx[Math.floor(Math.random() * withEx.length)];
+    let idx = 0;
+    const paint = () => {
+      const e = (cur.ex || [])[0];
+      q('#sen').textContent = e.en; q('#senar').textContent = e.ar || '';
+      q('#recwrap').innerHTML = ''; recorder(q('#recwrap'), e.en);
+    };
+    q('#sorig').onclick = () => say(q('#sen').textContent);
+    q('#snext').onclick = () => {
+      if(idx + 1 < (cur.ex || []).length){ idx++; }
+      else { cur = withEx[Math.floor(Math.random() * withEx.length)]; idx = 0; }
+      paint();
+    };
+    paint();
+  }
+
+  /* one recorder used everywhere: record, then hear the original and your take */
+  function recorder(host, text){
+    host.innerHTML = `<div class="recbar">
+      <button class="btn primary micbtn" id="recbtn">سجّل</button>
+      <button class="btn ghost small" id="cmpbtn" hidden>قارن: الأصل ← صوتي</button>
+      <span class="muted small" id="recmsg"></span></div>`;
+    let stream = null, rec = null, chunks = [], url = null;
+    const btn = host.querySelector('#recbtn'), cmp = host.querySelector('#cmpbtn'), msg = host.querySelector('#recmsg');
+    btn.onclick = async () => {
+      if(rec){
+        rec.stop(); btn.textContent = 'سجّل'; btn.classList.remove('rec'); return;
+      }
+      try{
+        stream = stream || await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
+      }catch(e){ msg.textContent = 'الميكروفون مش متاح. اسمح للمتصفح يستخدمه.'; return; }
+      try{
+        chunks = []; rec = new MediaRecorder(stream);
+        rec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = () => {
+          rec = null;
+          const blob = new Blob(chunks, {type: 'audio/webm'});
+          if(url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(blob);
+          cmp.hidden = false; msg.textContent = 'اتسجل. اسمع الأصل وبعدين صوتك.';
+          ACC.addXp(3);
+        };
+        rec.start(); btn.textContent = 'وقف'; btn.classList.add('rec'); msg.textContent = 'بيسجل…';
+      }catch(e){ msg.textContent = 'التسجيل مش شغال في المتصفح ده.'; }
+    };
+    cmp.onclick = async () => {
+      if(!url) return;
+      cmp.disabled = true;
+      say(text);
+      await new Promise(r => setTimeout(r, Math.min(6000, Math.max(1200, text.split(/\s+/).length * 420))));
+      const a = new Audio(url); a.play();
+      a.onended = () => { cmp.disabled = false; };
+      setTimeout(() => { cmp.disabled = false; }, 8000);
+    };
+  }
+
+  const PROMPTS = [
+    'Describe your day in five sentences.', 'What did you eat today?', 'Write about your family.',
+    'What do you want to do next year?', 'Describe your street.', 'What makes you happy?',
+    'Write about your job or study.', 'Describe a person you like.', 'What did you do last weekend?',
+    'Write about a place you want to visit.', 'What do you do every morning?', 'Describe your favourite food.'
+  ];
+  function initWrite(){
+    const box = q('#prompt'), ta = q('#wtext'), cnt = q('#wcount');
+    const pick = () => { box.textContent = PROMPTS[Math.floor(Math.random() * PROMPTS.length)]; };
+    pick();
+    q('#newprompt').onclick = pick;
+    ta.oninput = () => { const n = (ta.value.trim().match(/\S+/g) || []).length; cnt.textContent = AR(n) + ' كلمة'; };
+    q('#wsave').onclick = () => {
+      const t = ta.value.trim(); if(!t) return;
+      const list = ACC.get('writes', []) || [];
+      list.unshift({t, prompt: box.textContent, at: new Date().toISOString()});
+      ACC.set('writes', list.slice(0, 50)); ACC.addXp(10);
+      ACC.set('last', 'كتبت جمل في ' + new Date().toLocaleDateString('ar-EG'));
+      ta.value = ''; cnt.textContent = '٠ كلمة'; paintStrip(); renderWrites();
+    };
+    function renderWrites(){
+      const list = ACC.get('writes', []) || [];
+      q('#wlist').innerHTML = list.length ? list.map(w => `<div class="wcard"><div class="wmean muted small">${esc(w.prompt)}</div><div class="wtext2 en">${esc(w.t)}</div></div>`).join('') : '';
+    }
+    renderWrites();
+  }
+
+  async function initRead(){
+    const r = await fetch('data/reading.json').then(x => x.json());
+    const done = new Set(ACC.get('read', []) || []);
+    const lv = Object.keys(r);
+    q('#readout').innerHTML = lv.map(l => `<h3 class="lvh">${l.toUpperCase()}</h3>` +
+      (r[l] || []).map((p, i) => {
+        const k = l + ':' + i;
+        return `<div class="card rd"><div class="rdhead"><b>${esc(p.title)}</b><span class="lv">${l.toUpperCase()}</span></div>
+        <p class="rdtext en">${esc(p.text)}</p>
+        <div class="pctl"><button class="btn ghost small" data-read="${esc(k)}">${done.has(k) ? '✓ قريته' : 'علّم كقراءة'}</button>
+        <button class="btn ghost small" data-speak="${i}" data-l="${l}">اسمع</button></div></div>`;
+      }).join('')).join('');
+    qa('button[data-speak]').forEach(b => b.onclick = () => {
+      const p = r[b.dataset.l][+b.dataset.speak]; say(p.text);
+    });
+    qa('button[data-read]').forEach(b => b.onclick = () => {
+      const set = new Set(ACC.get('read', []) || []); set.add(b.dataset.read);
+      ACC.set('read', [...set]); ACC.addXp(5); b.textContent = '✓ قريته'; paintStrip();
+    });
+  }
+
+  const GRAMMAR = [
+    ['المضارع البسيط', 'بنستخدمه للحاجات المتكررة والحقايق. I work. He works.'],
+    ['المضارع المستمر', 'لحاجة بتحصل دلوقتي. I am working now.'],
+    ['الماضي البسيط', 'لحاجة خلصت في وقت معروف. I worked yesterday.'],
+    ['المستقبل will', 'قرار أو توقع. I will call you.'],
+    ['going to', 'خطة متفق عليها. I am going to travel.'],
+    ['ال present perfect', 'حاجة بدأت قبل وما زالت. I have lived here for years.'],
+    ['ال articles', 'a للمفرد المرة الأولى، the للمعروف. a book / the book.'],
+    ['الجمع', 'book → books، city → cities، man → men.'],
+    ['ال comparatives', 'bigger than، more expensive than.'],
+    ['ال superlatives', 'the biggest، the most expensive.'],
+    ['modal verbs', 'can، must، should، might.'],
+    ['حروف الجر', 'in the morning، on Monday، at 7.'],
+  ];
+  function initGrammar(){
+    q('#grout').innerHTML = GRAMMAR.map(([t, e], i) =>
+      `<details class="gr"><summary>${t}</summary><p>${e}</p></details>`).join('');
+  }
+
+  const LEVELS = ['A0','A1','A2','B1','B2','C1','C2'];
+  /* hours of focused work a typical learner needs to move up one level */
+  const HOURS = {A0:40, A1:60, A2:90, B1:120, B2:150, C1:180};
+  const DAYS_IN = {d:1, m:30};
+  const MIN_DAYS = 30;          /* his floor: a month */
+  const COMFORT = 45;           /* minutes a day we think a person can hold */
+
+  function spanHours(from, to){
+    let h = 0;
+    for(let i = LEVELS.indexOf(from); i < LEVELS.indexOf(to); i++){
+      h += HOURS[LEVELS[i]] || 60;
+    }
+    return h;
+  }
+  function fmtDate(d){ return d.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'}); }
+
+  function buildPlan(cfg){
+    const {from, to, days, start} = cfg;
+    const hours = spanHours(from, to);
+    const minsPerDay = Math.ceil(hours * 60 / days);
+    const tasks = [];
+    const kinds = ['words','video','read','listen','speak','write','review'];
+    for(let i = 0; i < days; i++){
+      const week = Math.floor(i / 7);
+      const items = [];
+      const nWords = Math.max(3, Math.min(20, Math.round(minsPerDay / 5)));
+      items.push({t:'words', n:nWords, label:'كلمات جديدة: ' + nWords});
+      if(i % 2 === 0) items.push({t:'video', label:'فيديو: جملة جملة'});
+      if(i % 3 === 0) items.push({t:'read', label:'نص قراءة قصير'});
+      if(minsPerDay >= 30) items.push({t:'listen', label:'استماع ١٠ دقايق'});
+      if(minsPerDay >= 20) items.push({t:'speak', label:'تحدث: ٣ جمل بصوتك'});
+      if(minsPerDay >= 25) items.push({t:'write', label:'كتابة ٥ جمل'});
+      if((i + 1) % 7 === 0) items.push({t:'review', label:'مراجعة الأسبوع + اختبار سريع'});
+      tasks.push({day: i + 1, items});
+    }
+    return {cfg, hours, minsPerDay, tasks};
+  }
+
+  function planCfg(){ return ACC.get('planCfg', null); }
+  function planState(){ return ACC.get('plan', null); }
+
+  function realistic(from, to, days){
+    const hours = spanHours(from, to);
+    const mins = Math.ceil(hours * 60 / days);
+    return {hours, mins, ok: mins <= 60 && days >= MIN_DAYS};
+  }
+
+  function initPlan(){
+    const selF = q('#pl_from'), selT = q('#pl_to');
+    selF.innerHTML = LEVELS.slice(0, 6).map(l => `<option value="${l}">${l}</option>`).join('');
+    selT.innerHTML = LEVELS.slice(1).map(l => `<option value="${l}">${l}</option>`).join('');
+    const saved = planCfg();
+    if(saved){
+      selF.value = saved.from; selT.value = saved.to;
+      q('#pl_num').value = saved.days; q('#pl_unit').value = 'd';
+    }
+    q('#pl_make').onclick = () => {
+      const from = selF.value, to = selT.value;
+      let num = Math.max(1, Number(q('#pl_num').value) || 1);
+      const unit = q('#pl_unit').value;
+      let days = num * DAYS_IN[unit];
+      const warn = q('#pl_warn');
+      if(LEVELS.indexOf(to) <= LEVELS.indexOf(from)){
+        warn.innerHTML = `<p class="warn">المستوى اللي عايزه لازم يكون أعلى من مستواك. اختار حاجة فوق ${from}.</p>`;
+        return;
+      }
+      if(days < MIN_DAYS){
+        warn.innerHTML = `<p class="warn">أقل مدة خطة شهر واحد. خليتها ${MIN_DAYS} يوم.</p>`;
+        days = MIN_DAYS;
+      }
+      const r = realistic(from, to, days);
+      if(!r.ok){
+        const needDays = Math.ceil(r.hours * 60 / COMFORT);
+        const altTo = LEVELS[Math.max(LEVELS.indexOf(from) + 1, LEVELS.indexOf(to) - 1)];
+        warn.innerHTML = `<p class="warn"><b>الخطة دي مش منطقية.</b> الوصول من ${from} لـ ${to} محتاج حوالي ${AR(r.hours)} ساعة دراسة، يعني ${AR(r.mins)} دقيقة كل يوم لمدة ${AR(days)} يوم. ده مش واقعي — اليوم له حدود.<br>
+        البديل الواقعي: ${AR(needDays)} يوم بنحو ${AR(COMFORT)} دقيقة في اليوم للوصول لـ ${to}، أو خطة ${AR(days)} يوم للوصول لـ ${altTo}.</p>
+        <div class="pctl"><button class="btn ghost small" id="pl_take1">اعمل الخطة الواقعية (${AR(needDays)} يوم لـ ${to})</button><button class="btn ghost small" id="pl_take2">اعمل خطة ${AR(days)} يوم لـ ${altTo}</button></div>`;
+        const t1 = q('#pl_take1'), t2 = q('#pl_take2');
+        if(t1) t1.onclick = () => savePlan({from, to, days: needDays});
+        if(t2) t2.onclick = () => savePlan({from, to: altTo, days});
+        return;
+      }
+      warn.innerHTML = '';
+      savePlan({from, to, days});
+    };
+    renderPlan();
+  }
+
+  function savePlan(cfg){
+    const p = buildPlan(Object.assign({start: new Date().toISOString()}, cfg));
+    ACC.set('planCfg', cfg);
+    ACC.set('plan', {p, done: [], made: new Date().toISOString()});
+    ACC.set('last', 'عملت خطة ' + cfg.days + ' يوم');
+    renderPlan();
+  }
+
+  function renderPlan(){
+    const host = q('#planout'); if(!host) return;
+    const st = planState();
+    if(!st){ host.innerHTML = ''; return; }
+    const {p, done} = st;
+    const start = new Date(p.cfg.start || Date.now());
+    const doneSet = new Set(done || []);
+    const todayIdx = Math.floor((Date.now() - start.getTime()) / 86400000);
+    const rows = p.tasks.map(t => {
+      const d = new Date(start.getTime() + (t.day - 1) * 86400000);
+      const k = t.day;
+      const isDone = doneSet.has(k);
+      return `<div class="pday ${isDone ? 'on' : ''} ${t.day - 1 === todayIdx ? 'today' : ''}" data-day="${k}">
+        <div class="pdhead"><b>يوم ${AR(t.day)}</b><span>${fmtDate(d)}</span><i>${isDone ? '✓' : ''}</i></div>
+        <ul>${t.items.map(it => `<li>${esc(it.label)}</li>`).join('')}</ul></div>`;
+    }).join('');
+    const n = doneSet.size, total = p.tasks.length;
+    const end = new Date(start.getTime() + (total - 1) * 86400000);
+    host.innerHTML = `<div class="planhead">
+        <div><b>${p.cfg.from} ← ${p.cfg.to}</b><span>${AR(total)} يوم · ${AR(p.minsPerDay)} دقيقة في اليوم · تخلص ${fmtDate(end)}</span></div>
+        <button class="btn ghost small" id="pl_reset">خطة جديدة</button></div>
+      <div class="planbar"><i style="width:${(n / total * 100).toFixed(1)}%"></i></div>
+      <p class="muted small">${AR(n)} من ${AR(total)} يوم خلصت</p>
+      <div class="pdlist">${rows}</div>`;
+    const reset = q('#pl_reset');
+    if(reset) reset.onclick = () => { ACC.set('plan', null); ACC.set('planCfg', null); renderPlan(); };
+    qa('.pday').forEach(el => el.onclick = () => {
+      const k = Number(el.dataset.day);
+      const cur = planState(); const set = new Set(cur.done || []);
+      if(set.has(k)) set.delete(k); else { set.add(k); ACC.addXp(10); }
+      cur.done = [...set]; ACC.set('plan', cur); renderPlan(); paintStrip();
+    });
+  }
+
+  function initProfiles(){
+    const host = q('#profiles'); if(!host) return;
+    const me = ACC.current();
+    const db = ACC.all();
+    const names = Object.keys(db);
+    host.innerHTML = `
+      <div class="pform">
+        <input id="pname" placeholder="الاسم" autocomplete="username">
+        <input id="ppw" type="password" placeholder="كلمة السر" autocomplete="current-password">
+        <div class="pctl"><button class="btn primary small" id="pcreate">ملف جديد</button><button class="btn ghost small" id="plogin">دخول</button>${me ? '<button class="btn ghost small" id="plogout">خروج</button>' : ''}</div>
+        <p class="muted small" id="pmsg">${me ? 'إنت داخل باسم ' + esc(me) : (names.length ? 'ملفات على الجهاز: ' + names.map(esc).join('، ') : 'لسه مفيش ملفات على الجهاز ده.')}</p>
+      </div>`;
+    const msg = host.querySelector('#pmsg');
+    host.querySelector('#pcreate').onclick = async () => {
+      const r = await ACC.create(host.querySelector('#pname').value, host.querySelector('#ppw').value);
+      msg.textContent = r.ok ? 'اتعمل الملف ودخلت بيه.' : r.msg;
+      if(r.ok){ paintStrip(); initProfiles(); }
+    };
+    host.querySelector('#plogin').onclick = async () => {
+      const r = await ACC.login(host.querySelector('#pname').value, host.querySelector('#ppw').value);
+      msg.textContent = r.ok ? 'دخلت.' : r.msg;
+      if(r.ok){ paintStrip(); initProfiles(); }
+    };
+    const lo = host.querySelector('#plogout');
+    if(lo) lo.onclick = () => { ACC.logout(); paintStrip(); initProfiles(); };
+  }
+
+  window.A2 = A2;
+  document.addEventListener('DOMContentLoaded', boot);
+})();
