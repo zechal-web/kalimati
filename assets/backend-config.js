@@ -1,7 +1,6 @@
-/* Supabase connection. Empty until the project exists: fill url and anonKey and
-   the chat, the admin screen and real accounts switch on. The anon key is public
-   and safe to ship; the database rules are what protect the data. */
-window.ACCENT_BACKEND = null;
-/* example:
-window.ACCENT_BACKEND = {url: 'https://xxxx.supabase.co', anonKey: 'eyJhbGci...'};
-*/
+/* Supabase connection. The project is live: database rules (row level security)
+   protect the data, and this publishable key is meant to sit in the page. */
+window.ACCENT_BACKEND = {
+  url: 'https://szbjcotbkivyvdwssula.supabase.co',
+  anonKey: 'sb_publishable_0P5jKuNDBQSpsA2B2p_hUg_l9IhIkLe'
+};
