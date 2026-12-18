@@ -18,15 +18,38 @@
         <input id="bk_pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
         <button class="btn primary small" id="bk_login">دخول</button>
         <p class="muted small" id="bk_msg"></p>
+      </div></div>
+      <div class="card" style="margin-top:12px"><h3 style="margin-top:0">معندكش حساب؟ اعمله من هنا</h3>
+      <p class="muted small">الاسم ده اللي هيظهر للناس في الشات. كلمة السر ٦ حروف على الأقل، وبتتخزن مشفّرة عند الخدمة — إحنا مش بنشوفها.</p>
+      <div class="pform">
+        <input id="bk_name" type="text" placeholder="اسمك" autocomplete="name">
+        <input id="bk_email2" type="email" placeholder="الإيميل" autocomplete="email">
+        <input id="bk_pw2" type="password" placeholder="كلمة سر جديدة" autocomplete="new-password">
+        <button class="btn ghost small" id="bk_signup">اعمل حساب</button>
+        <p class="muted small" id="bk_msg2"></p>
       </div></div>`;
   }
   function bindSignIn(after){
-    const b = q('#bk_login'); if(!b) return;
-    b.onclick = async () => {
+    const b = q('#bk_login');
+    if(b) b.onclick = async () => {
       const msg = q('#bk_msg');
       msg.textContent = 'بيدخل…';
       try{ await BK.signIn(q('#bk_email').value.trim(), q('#bk_pw').value); after(); }
       catch(e){ msg.textContent = e.message === 'Invalid login credentials' ? 'الإيميل أو كلمة السر غلط.' : ('مش عارف أدخل: ' + e.message); }
+    };
+    const s = q('#bk_signup');
+    if(s) s.onclick = async () => {
+      const msg = q('#bk_msg2');
+      const email = (q('#bk_email2').value || '').trim();
+      const pw = q('#bk_pw2').value || '';
+      const name = (q('#bk_name').value || '').trim();
+      if(!email || pw.length < 6){ msg.textContent = 'اكتب إيميل صح وكلمة سر ٦ حروف على الأقل.'; return; }
+      msg.textContent = 'بيعمل الحساب…';
+      try{
+        const r = await BK.signUp(email, pw, name);
+        if(r && r.access_token){ after(); }
+        else { msg.textContent = 'الحساب اتعمل. لو الخدمة طلبت تأكيد إيميل، افتح الرسالة وبعدين ادخل.'; }
+      }catch(e){ msg.textContent = 'مش عارف أعمل الحساب: ' + e.message; }
     };
   }
 
