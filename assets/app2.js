@@ -41,19 +41,61 @@
     }catch(e){}
   }
   A2.say = say;
+  A2.normAr = normAr;
+
+  /* pages sit in en/ or de/ but declare <base href="../"> for the shared assets, so a
+     plain href="plan.html" would point at the site root and 404. Prefix every in-page
+     link with the section, and keep doing it as content renders. */
+  function fixLinks(root){
+    const pfx = window.SITE_PREFIX || '';
+    if(!pfx) return;
+    (root || document).querySelectorAll('a[href]').forEach(a => {
+      const h = a.getAttribute('href');
+      if(!h || /^(https?:|mailto:|tel:|#|\/)/.test(h) || h.indexOf(pfx) === 0) return;
+      a.setAttribute('href', pfx + h);
+    });
+  }
+  A2.fixLinks = fixLinks;
+  function watchLinks(){
+    fixLinks(document);
+    try{
+      new MutationObserver(muts => {
+        for(const m of muts){
+          if(m.type === 'childList' && m.addedNodes.length){ fixLinks(document); return; }
+        }
+      }).observe(document.body, {childList:true, subtree:true});
+    }catch(e){}
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchLinks);
+  else watchLinks();
 
   /* ---------- dictionary ---------- */
   /* search the whole set: the word, its meaning, and inside the example sentences */
+  /* Arabic is written several ways for the same word: أ إ آ ا, ة ه, ى ي, plus the
+     little diacritics and the tatweel stretch. People type it plain, so we flatten
+     both sides before comparing, and a part of a word still finds the whole one. */
+  function normAr(v){
+    return String(v == null ? '' : v)
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0624/g, '\u0648')
+      .replace(/\u0626/g, '\u064A')
+      .toLowerCase().trim();
+  }
   function findWords(list, term, limit){
     const t = String(term || '').trim().toLowerCase();
     if(!t) return [];
+    const ta = normAr(term);
     const exact = [], starts = [], meaning = [], inside = [];
     for(const w of list){
       const lw = w.w.toLowerCase();
+      const wa = normAr(w.ar);
       if(lw === t) exact.push(w);
       else if(lw.startsWith(t)) starts.push(w);
-      else if((w.ar || '').toLowerCase().includes(t)) meaning.push(w);
-      else if((w.ex || []).some(e => (e.src || '').toLowerCase().includes(t) || (e.ar || '').includes(t))) inside.push(w);
+      else if(wa === ta || wa.includes(ta)) meaning.push(w);
+      else if((w.ex || []).some(e => (e.src || '').toLowerCase().includes(t) || normAr(e.ar).includes(ta))) inside.push(w);
     }
     return exact.concat(starts, meaning, inside).slice(0, limit || 12);
   }
@@ -145,6 +187,7 @@
         <p class="muted">اكتب كلمة أو جملة. لو عندنا في القاموس هتلاقيها بالمعنى والأمثلة والصوت، ولو مش عندنا بتتترجم لايف.</p>
         <div class="trbox">
           <textarea id="trin" rows="4" placeholder="اكتب هنا…"></textarea>
+          <p class="muted small" style="margin:6px 2px 0">لو الكلمة أو الجملة مش في قاموسنا، الترجمة الحية بتبعث النص لخدمة MyMemory على الإنترنت. متلصقش فيها حاجة خاصة — أسماء، أرقام، كلام شخصي.</p>
           <div class="trrow"><button class="chip on" id="tren">${IS_DE ? 'ألماني ← عربي' : 'إنجليزي ← عربي'}</button><button class="chip" id="trar">${IS_DE ? 'عربي ← ألماني' : 'عربي ← إنجليزي'}</button></div>
           <button class="btn primary" id="trgo" style="width:100%">ترجم</button>
         </div>
@@ -309,10 +352,11 @@
     q('#tren').onclick = () => { dir = L1; q('#tren').classList.add('on'); q('#trar').classList.remove('on'); };
     q('#trar').onclick = () => { dir = 'ar'; q('#trar').classList.add('on'); q('#tren').classList.remove('on'); };
 
-    /* step 1 — the dictionary, on this device, no request leaves the page */
+    /* one press, like the big engines: the dictionary answers on this device when it
+       has the word; only when it does not do we go out to MyMemory, and we say so. */
     q('#trgo').onclick = async () => {
       const txt = (inp.value || '').trim();
-      out.innerHTML = '';
+      out.innerHTML = ''; dbox.innerHTML = '';
       if(!txt){ dbox.innerHTML = '<p class="muted">اكتب حاجة الأول.</p>'; return; }
       const srcLang = dir === L1 ? L1 : 'ar';
       const own = await words(srcLang === 'ar' ? L1 : srcLang);
@@ -321,37 +365,26 @@
         dbox.innerHTML = `<div class="trsec"><span class="tagtag">من القاموس — على جهازك، من غير أي إرسال</span>` + hit.map(w => wordCard(w)).join('') + '</div>';
         bindWords(dbox);
         ACC.addXp(1);
-      }else{
-        dbox.innerHTML = `<p class="muted">مش موجود في القاموس. لو عايز ترجمة، فيه زرار تحت بيرسل النص لخدمة خارجية — إنت اللي تقرر.</p>`;
+        return;
       }
-      /* step 2 — offered, never automatic */
-      const srcTxt = esc(txt);
-      out.innerHTML = `<div class="trsec livebox">
-        <p class="warn"><b>الترجمة الحية بتبعث النص لخدمة MyMemory على الإنترنت.</b> متلصقش فيها حاجة خاصة — أسماء، أرقام، كلام شخصي.</p>
-        <button class="btn ghost small" id="trlive">ترجم من MyMemory (يبعت النص برّه)</button>
-        <div id="trresult"></div>
-      </div>`;
-      const btn = q('#trlive');
-      if(btn) btn.onclick = async () => {
-        btn.disabled = true; btn.textContent = 'بيترجم…';
-        const res = q('#trresult');
-        const pair = dir === L1 ? L1 + '|ar' : 'ar|' + L1;
-        try{
-          const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(txt) + '&langpair=' + pair);
-          const j = await r.json();
-          let t = j && j.responseData && j.responseData.translatedText;
-          if(t) t = String(t).normalize('NFKC');
-          if(!t) throw new Error('empty');
-          res.innerHTML = `<div class="trres">${esc(t)}</div>
-            <div class="pctl"><button class="btn ghost small" id="trsay">اسمع</button></div>
-            <div class="credit">من MyMemory. ممكن تكون غلط، والقاموس فوق أدق.</div>`;
-          const b2 = q('#trsay'); if(b2) b2.onclick = () => say(t, dir === 'en' ? 'ar' : 'en-US');
-          ACC.addXp(2);
-        }catch(e){
-          res.innerHTML = '<p class="muted">الخدمة مش ردّت دلوقتي. جرّب تاني بعد شوية.</p>';
-          btn.disabled = false; btn.textContent = 'ترجم من MyMemory (يبعت النص برّه)';
-        }
-      };
+      const pair = dir === L1 ? L1 + '|ar' : 'ar|' + L1;
+      out.innerHTML = `<div class="trsec livebox"><p class="muted small">مش في القاموس — بيترجم لايف…</p></div>`;
+      try{
+        const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(txt) + '&langpair=' + pair);
+        const j = await r.json();
+        let t = j && j.responseData && j.responseData.translatedText;
+        if(t) t = String(t).normalize('NFKC');
+        if(!t) throw new Error('empty');
+        out.innerHTML = `<div class="trsec livebox"><span class="tagtag">ترجمة حية من MyMemory — النص اتفضل برّه</span>
+          <div class="trres">${esc(t)}</div>
+          <div class="pctl"><button class="btn ghost small" id="trsay">اسمع</button></div>
+          <div class="credit">مش من قاموسنا، وممكن تكون غلط. لو الكلمة عندنا في القاموس فهي أدق.</div></div>`;
+        const b2 = q('#trsay');
+        if(b2) b2.onclick = () => say(t, dir === 'ar' ? (L1 === 'de' ? 'de-DE' : 'en-US') : 'ar');
+        ACC.addXp(2);
+      }catch(e){
+        out.innerHTML = '<div class="trsec"><p class="muted">مش في القاموس، والخدمة مش ردّت دلوقتي. جرّب تاني بعد شوية.</p></div>';
+      }
     };
   }
 
