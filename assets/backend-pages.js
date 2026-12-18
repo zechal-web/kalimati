@@ -55,7 +55,7 @@
         if(r && r.access_token){ after(); return; }
         /* no session yet: the mail carries a six-digit code, so ask for it right here */
         q('#bk_codebox').hidden = false;
-        msg.textContent = 'بعتنا كود ٦ أرقام على ' + email + '. اكتبه تحت. (لو مجاش في دقيقة، بص في السبام.)';
+        msg.textContent = 'بعتنا رسالة على ' + email + '. افتح اللينك اللي جواها من الموبايل وهترجع هنا داخل، أو اكتب الكود لو الرسالة فيها كود. (لو مجاش في دقيقة، بص في السبام — خدمة البريد عندنا بتسمح برسالتين في الساعة.)';
         const go = q('#bk_verify');
         const resend = q('#bk_resend');
         if(resend) resend.onclick = async () => {
@@ -79,6 +79,7 @@
   }
 
   async function chat(){
+    if(BK.pickUpHashSession) await BK.pickUpHashSession();
     const host = q('#page');
     host.innerHTML = `<h1 class="pgh">الشات</h1><div id="chatwrap"></div>`;
     const wrap = q('#chatwrap');
@@ -113,6 +114,7 @@
   }
 
   async function admin(){
+    if(BK.pickUpHashSession) await BK.pickUpHashSession();
     window.__NOTREADY_SUBJECT = 'الاشتراكات';
     const host = q('#page');
     host.innerHTML = `<h1 class="pgh">الإدارة</h1><div id="adwrap"></div>`;

@@ -41,6 +41,23 @@
     return r;
   };
   B.resendCode = (email) => req('/auth/v1/resend', {method:'POST', body: JSON.stringify({type:'signup', email})});
+
+  /* Confirmation mail carries a link, and the link comes back to this page with the
+     session in the URL fragment. Pick it up, keep it, and clean the address bar. */
+  B.pickUpHashSession = async () => {
+    try{
+      const h = String(location.hash || '');
+      if(h.indexOf('access_token=') === -1) return false;
+      const p = new URLSearchParams(h.replace(/^#/, ''));
+      const at = p.get('access_token'), rt = p.get('refresh_token');
+      if(!at) return false;
+      setSession({access_token: at, refresh_token: rt});
+      const me = await req('/auth/v1/user');
+      if(me && me.id){ setSession({access_token: at, refresh_token: rt, user: me}); }
+      try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+      return true;
+    }catch(e){ return false; }
+  };
   B.signIn = async (email, password) => {
     const r = await req('/auth/v1/token?grant_type=password', {method:'POST', body: JSON.stringify({email, password})});
     setSession(r); return r;
